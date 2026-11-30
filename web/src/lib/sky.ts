@@ -7,13 +7,39 @@ export const SCENE_CYCLE = [
 export const THEME_KEY = "theme";
 
 // Runs in <head> before first paint: sets data-theme (stored choice, else the system preference) and its af-dark class
-// (the live sky reads the class), and data-scene (the visitor's local date, counted from 2026-11-25) on <html>.
+// (the live sky reads the class), and data-scene (the visitor's local date, counted from 2026-11-25) on <html>, also kept
+// as data-scene-today. A ?sky=<scene> in the URL then shows that scene instead, as a pick.
 export const headScript = `(function(){var d=document.documentElement,t=null;
 try{t=localStorage.getItem(${JSON.stringify(THEME_KEY)})}catch(e){}
 if(t!=="light"&&t!=="dark"){t=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}
 d.setAttribute("data-theme",t);d.classList.toggle("af-dark",t==="dark");
-var c=${JSON.stringify(SCENE_CYCLE)},n=new Date(),i=Math.round((Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())-Date.UTC(2026,10,25))/864e5);
-d.setAttribute("data-scene",c[((i%14)+14)%14]);})();`;
+var c=${JSON.stringify(SCENE_CYCLE)},n=new Date(),i=Math.round((Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())-Date.UTC(2026,10,25))/864e5),s=c[((i%14)+14)%14];
+d.setAttribute("data-scene",s);d.setAttribute("data-scene-today",s);
+try{var p=new URLSearchParams(location.search).get("sky");if(c.indexOf(p)>=0){d.setAttribute("data-scene",p);d.setAttribute("data-sky-src","pick")}}catch(e){}})();`;
+
+export const SCENES = ["cirrus", "fair", "overcast", "fog"] as const;
+export type Scene = (typeof SCENES)[number];
+export type SkySrc = "today" | "pick" | "place";
+export type SkyState = { src: SkySrc; place?: string; notice?: string };
+
+// The sky's source for this session. Module state, so a picker remounted on another page restores its label; a reload clears it.
+let sky: SkyState = { src: "today" };
+
+// Shows a scene: today's, a picked one, or a place's weather. The only writer of data-scene after first paint.
+export function setSky(scene: Scene, src: SkySrc, place?: string, notice?: string) {
+  const d = document.documentElement;
+  d.setAttribute("data-scene", scene);
+  if (src === "today") d.removeAttribute("data-sky-src");
+  else d.setAttribute("data-sky-src", src);
+  sky = { src, place, notice };
+}
+
+// The sky's source as <html> shows it (a ?sky= pick is set before any script here runs).
+export function getSky(): SkyState {
+  const src = document.documentElement.getAttribute("data-sky-src");
+  if (src === "place" && sky.src === "place") return sky;
+  return { src: src === "pick" ? "pick" : "today" };
+}
 
 // The sky's fallback where CSS scroll timelines are missing (from the design system's Sky notes).
 // Returns a function that removes its listeners.

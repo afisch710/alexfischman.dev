@@ -135,4 +135,21 @@ The opening sky goes live from the private package `@smarterweather/sky-live`. I
 - **Deploys fail loud:** `web-cd.yml` runs the fetch with `SKY_LIVE_REQUIRED=1`, so a missing or expired token fails the deploy before anything is uploaded and the live site keeps its last deploy. `web-ci.yml` runs it with `SKY_LIVE_REQUIRED=if-token`: with no token (a fork PR) it warns and builds the poster path, but any other failure fails the PR check, so a bad bump (integrity or poster mismatch) or an expired token turns the PR red before it can break a deploy.
 - **Token:** the `SKY_PACKAGES_TOKEN` repo secret is a classic PAT with `read:packages`, set 2026-11-30 with a 90-day expiry (about 2027-02-28). Rotating it means creating a new token and updating the `SKY_PACKAGES_TOKEN` secret before the old one expires.
 
+## Sky easter egg
+
+The hero's sky note is a small control: pick one of the four scenes, use your location, or look up a US city or ZIP. A `?sky=<scene>` URL opens on that scene. Location and place skies come from the public Smarter Weather developer platform (developers.smarterweather.com), used the way any third-party developer would use it.
+
+- **Endpoint:** `GET /api/sky?lat=41.9&lon=-87.6` (one decimal each) or `GET /api/sky?q=coeur-d-alene-id` (lowercase words joined by hyphens, at most eight words and 64 characters). It is a Lambda function URL behind the site's CloudFront (`/api/*`), signed by an origin access control, so the function URL itself answers 403 to anyone else. The handler is inline in `web/cloudformation.yaml` (`SkyApiFunction`, `Code.ZipFile`, under CloudFormation's 4,096-character limit).
+- **What it returns, and why nothing more:** `{"scene","place","notice"}` (a scene id, the place's name and the platform's attribution notice), or `{"error":"outside-coverage"}` / `{"error":"not-found"}`, or 503 `{"error":"unavailable"}`. Returning only a derived scene keeps the endpoint from being a proxy that hands the platform's data to third parties, which the platform's terms do not allow. The page shows the notice with links to smarterweather.com/acknowledgements and the developer platform while a place's sky shows. It has no CORS headers, logs only the upstream status and problem type on failure (no coordinates, query or key), and CloudFront caches answers for as long as the platform's `Cache-Control` allows (an hour for the two not-found answers), keyed on `lat`, `lon` and `q` only.
+- **Key:** the `SW_DEVELOPER_API_KEY` repo secret, a Free-plan developer key. `web-cd.yml` passes it to the stack's `SkyApiKey` parameter (`NoEcho`), which becomes the function's `SMARTERWEATHER_API_KEY` environment variable. Without the secret the deploy still succeeds with a warning and the stack keeps the key it has; a stack that never had one answers `unavailable`. **Rotating it** means creating a new key in the developer dashboard, setting the secret (`gh secret set SW_DEVELOPER_API_KEY`), and re-running the web deploy.
+- **Quota guard:** the Free plan allows 1,000 requests a day and is never billed. The function runs with reserved concurrency 1 and makes at most 40 upstream calls per clock hour (960 a day); after a 429 it makes none until its `Retry-After` has passed (60 s when absent). Both answer `unavailable` without calling, so abuse costs the easter egg an hour, not the day.
+- **Check script:** `node web/scripts/sky-api-check.mjs` loads the handler out of the template and checks it offline with `fetch` stubbed (CI runs it after "Lint CloudFormation"). `--live` makes four real calls and needs the key in the environment:
+  ```bash
+  ( set -a; . <a .env holding SMARTERWEATHER_API_KEY>; set +a; node web/scripts/sky-api-check.mjs --live )
+  ```
+- **Manual stack update** (for a deploy user that cannot create the Lambda, IAM or CloudFront pieces; run from the repo root with your own AWS credentials):
+  ```bash
+  ( set -a; . <a .env holding SMARTERWEATHER_API_KEY>; set +a; aws cloudformation deploy --template-file web/cloudformation.yaml --stack-name alexfischman-dev-app --capabilities CAPABILITY_IAM --no-fail-on-empty-changeset --parameter-overrides "SkyApiKey=$SMARTERWEATHER_API_KEY" )
+  ```
+
 These instructions are required and not to be adapted by any agent unless @afisch710 has explicilty instructed otherwise.

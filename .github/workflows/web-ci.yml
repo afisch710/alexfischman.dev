@@ -45,6 +45,9 @@ jobs:
     - name: Lint CloudFormation
       run: cfn-lint web/cloudformation.yaml
 
+    - name: Check Sky API Handler
+      run: node web/scripts/sky-api-check.mjs
+
     - name: Set up Node.js
       uses: actions/setup-node@v4
       with:

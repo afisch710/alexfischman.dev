@@ -10,6 +10,7 @@ import WebsiteStructuredData from '@/components/common/WebsiteStructuredData';
 import PageLayout from '@/components/layout/PageLayout';
 import { Entry, Now, Section, Stream } from '@/components/af/Entry';
 import Feature from '@/components/af/Feature';
+import SkyPicker from '@/components/af/SkyPicker';
 import { site } from '@/lib/site';
 
 interface Role {
@@ -74,7 +75,7 @@ export default function Home({ posts }: { posts: Post[] }) {
                             {featured
                                 ? <Link className="af-pill" href={`/blog/${featured.slug}/`}>Read the latest post</Link>
                                 : <Link className="af-pill" href="/experience/">See my work</Link>}
-                            <span className="af-sky-note">Today&apos;s sky: <span className="af-sky-scene" /></span>
+                            <SkyPicker />
                         </div>
                     </>
                 }
