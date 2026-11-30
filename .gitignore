@@ -48,3 +48,6 @@ build/
 
 # Generated files
 web/public/sitemap.xml 
+
+# Live sky runtime, fetched in CI and CD (web/scripts/fetch-sky-live.mjs); never committed
+web/public/sky-live/

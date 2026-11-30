@@ -109,6 +109,15 @@
 [data-theme="dark"] .af-drift { background-image: var(--af-night); }
 @keyframes af-drift { from { transform: translate3d(-2%, 0, 0); } to { transform: translate3d(2%, 0, 0); } }
 @media (prefers-reduced-motion: reduce) { .af-drift { animation: none; } }
+/* the live sky's canvas, in the poster's own box at the drift's first keyframe, so the first live frame lands where the
+   poster is. It fades in over the poster, which freezes in place and hides once the fade ends; if the live sky drops back,
+   the canvas goes and the drift reappears at once, resuming where it paused */
+.af-canvas {
+  position: absolute; top: 0; left: -3%; width: 106%; height: 100%; object-fit: cover; object-position: 50% 0;
+  transform: translate3d(-2%, 0, 0); opacity: 0; visibility: hidden; transition: opacity .8s ease, visibility 0s linear .8s;
+}
+.af-pic[data-af-live] > .af-canvas { opacity: 1; visibility: visible; transition: opacity .8s ease; }
+.af-pic[data-af-live] > .af-drift { animation-play-state: paused; visibility: hidden; transition: visibility 0s linear .8s; }
 .af-rise {
   position: absolute; left: 0; right: 0; bottom: 0; height: var(--af-rise); border-bottom: 4px solid var(--page);
   background: linear-gradient(to bottom,
