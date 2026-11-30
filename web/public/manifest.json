@@ -1,11 +1,11 @@
 {
-  "name": "Alex Fischman - Founder & Senior Software Engineer",
+  "name": "Alex Fischman",
   "short_name": "Alex Fischman",
-  "description": "Founder of Smarter Weather and senior software engineer. 10+ years at Microsoft building products used by millions. Expert in full stack, product development, and weather technology.",
+  "description": "I founded Smarter Weather in 2024 and have worked on it full-time since June 2025. Before that I spent ten years at Microsoft, where I pioneered and led Phone Link for iPhone.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "#1976d2",
+  "theme_color": "#05081c",
   "orientation": "portrait-primary",
   "icons": [
     {

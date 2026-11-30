@@ -1,22 +1,26 @@
 import React from 'react';
+import Link from 'next/link';
 import { GetStaticPaths, GetStaticProps } from 'next';
-import { Container } from '@mui/material';
 import BlogPost from '../../components/blog/BlogPost';
 import { Post } from '../../types/blog';
 import postsData from '../../data/posts.json';
 import CustomHead from '@/components/common/Head';
 import ArticleStructuredData from '@/components/common/ArticleStructuredData';
 import BreadcrumbStructuredData from '@/components/common/BreadcrumbStructuredData';
+import PageLayout from '@/components/layout/PageLayout';
+import { Entry, PostEntry, Stream } from '@/components/af/Entry';
 
 interface BlogPostPageProps {
   post: Post;
+  isNew: boolean;
+  older: Post[];
 }
 
-export default function BlogPostPage({ post }: BlogPostPageProps) {
+export default function BlogPostPage({ post, isNew, older }: BlogPostPageProps) {
   return (
     <>
       <CustomHead
-        title={`${post.title} | Alex Fischman – Founder & Senior Software Engineer`}
+        title={`${post.title} | Alex Fischman`}
         description={post.description}
         ogImage={post.ogImage || '/af_dark.png'}
         ogUrl={`https://www.alexfischman.dev/blog/${post.slug}`}
@@ -26,7 +30,7 @@ export default function BlogPostPage({ post }: BlogPostPageProps) {
       <BreadcrumbStructuredData
         items={[
           { name: "Home", url: "https://www.alexfischman.dev/" },
-          { name: "Blog", url: "https://www.alexfischman.dev/blog" },
+          { name: "Writing", url: "https://www.alexfischman.dev/blog" },
           { name: post.title, url: `https://www.alexfischman.dev/blog/${post.slug}` }
         ]}
       />
@@ -42,9 +46,15 @@ export default function BlogPostPage({ post }: BlogPostPageProps) {
         url={`https://www.alexfischman.dev/blog/${post.slug}`}
         keywords={post.tags || []}
       />
-      <Container sx={{ p: 0 }}>
-        <BlogPost post={post} />
-      </Container>
+      <PageLayout current="writing" tall={post.title.length > 56} hero={<h1 className="af-title">{post.title}</h1>}>
+        <BlogPost post={post} isNew={isNew} />
+        <Stream>
+          {older.map((p) => <PostEntry key={p.slug} post={p} />)}
+          <Entry when={<span className="af-entry-label">More</span>}>
+            <div className="af-entry-body"><Link className="af-more" href="/blog/">All writing</Link></div>
+          </Entry>
+        </Stream>
+      </PageLayout>
     </>
   );
 }
@@ -67,7 +77,10 @@ export const getStaticProps: GetStaticProps<BlogPostPageProps> = async ({ params
   if (!post) {
     return { notFound: true };
   }
+  const published = posts.filter((p) => !p.draft);
+  const at = published.findIndex((p) => p.slug === slug);
+  const older = (at === -1 ? [] : published.slice(at + 1, at + 3)).map((p) => ({ ...p, body: '' }));
   return {
-    props: { post },
+    props: { post, isNew: at === 0, older },
   };
 };

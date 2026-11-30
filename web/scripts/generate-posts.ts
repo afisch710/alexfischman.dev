@@ -25,6 +25,8 @@ const posts = filenames
       body: content,
       ogImage: data.thumbnail || null,
       tags: data.tags || [],
+      stats: data.stats || [],
+      figure: data.figure || null,
       draft: (() => {
         if (typeof data.draft === 'boolean') return data.draft;
         if (typeof data.draft === 'string') {

@@ -362,59 +362,15 @@
       "DevOps"
     ],
     "priority": 5,
-    "description": "My personal portfolio site, alexfischman.dev, is built with Next.js, combining client-side rendering and static generation for a fast, responsive experience. It uses Material UI for styling and a markdown-based personal blog. The site is hosted using AWS S3 + CloudFront for global delivery, with infrastructure defined via CloudFormation. CI/CD is fully automated through GitHub Actions, which triggers deployments on both pull request merges and new blog post commits—ensuring the site stays up to date with zero manual effort. This project showcases not only my front-end development skills but also my ownership of cloud infrastructure and DevOps practices, making it a robust and scalable hub for my engineering work and writing.",
+    "description": "My personal portfolio site, alexfischman.dev, is built with Next.js, combining client-side rendering and static generation for a fast, responsive experience. It is styled with plain CSS from its own small design system and has a markdown-based personal blog. The site is hosted using AWS S3 + CloudFront for global delivery, with infrastructure defined via CloudFormation. CI/CD is fully automated through GitHub Actions, which triggers deployments on both pull request merges and new blog post commits—ensuring the site stays up to date with zero manual effort. This project showcases not only my front-end development skills but also my ownership of cloud infrastructure and DevOps practices, making it a robust and scalable hub for my engineering work and writing.",
     "artifacts": [
       {
         "url": "https://www.alexfischman.dev/blog/2025-07-02-how-i-built-my-personal-website/",
-        "title": "How I Built alexfischman.dev | Alex Fischman",
+        "title": "How I Built alexfischman.dev | Alex Fischman – Founder & Senior Software Engineer",
         "description": "A technical breakdown of my website intertwined with lessons I've learned along the way",
         "image": "https://www.alexfischman.dev/af_dark.png"
       }
     ],
     "slug": "alexfischman-dev"
-  },
-  {
-    "title": "Spatial Weather",
-    "company": "Smarter Weather",
-    "team": "",
-    "tags": [
-      "AWS",
-      "Docker",
-      "System Design",
-      "API Development",
-      "Microservice",
-      "Github Actions",
-      "Cloudformation",
-      "Lambda",
-      "S3",
-      "DevOps",
-      "Python",
-      "Bash",
-      "Dockerfile",
-      "Big Data",
-      "Real Time Data",
-      "PostGIS",
-      "PostgreSQL",
-      "AWS RDS",
-      "Liquibase",
-      "AWS VPC",
-      "AWS SNS",
-      "Database",
-      "SQL",
-      "GRIB2",
-      "Geospatial",
-      "GIS",
-      "Meteorology"
-    ],
-    "priority": 1,
-    "description": "The Spatial Weather System is a sophisticated cloud-based platform that processes and serves meteorological data through a secure, scalable infrastructure. At its core, the system fetches GRIB2 weather data on a fixed interval, processes it into a geospatial format, and makes it available for efficient querying by location through a RESTful API.\n\nThe data pipeline begins with automated ingestion of weather data into a temporary S3 bucket, which triggers a processing Lambda function that converts the GRIB2 data into GeoTIFF format while reprojecting it to the WGS84 coordinate system. The processed data is stored in a PostgreSQL database enhanced with PostGIS extensions, enabling powerful geospatial queries and analysis. Docker is used extensively throughout the development and deployment lifecycle, ensuring consistent environments for both production and testing, and simplifying the management of dependencies and services such as GDAL and PostGIS.\n\nThe database is hosted within a private AWS VPC, ensuring data security while maintaining high availability. The system employs IAM authentication for database access and implements comprehensive security measures, including API key authentication, rate limiting, and CORS policies. Database schema changes are managed through Liquibase, providing version control and automated deployment capabilities. The platform exposes its functionality through a RESTful API built with API Gateway and Lambda functions, allowing clients to query weather data based on geographic coordinates and time ranges. The system includes automated maintenance tasks, data lifecycle management, and comprehensive monitoring through CloudWatch.\n\nThis architecture demonstrates a modern approach to handling geospatial data, combining cloud-native services, containerization with Docker, and specialized geospatial tools to create a robust, secure, and scalable weather data platform.",
-    "artifacts": [
-      {
-        "title": "",
-        "description": "",
-        "image": "/experience/artifacts/images/spatial_weather.png"
-      }
-    ],
-    "slug": "spatial-weather"
   }
 ]

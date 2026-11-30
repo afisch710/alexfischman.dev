@@ -7,6 +7,7 @@ interface PersonStructuredDataProps {
   description: string;
   url: string;
   image: string;
+  email?: string;
   sameAs?: string[];
   worksFor?: {
     name: string;
@@ -21,6 +22,7 @@ export default function PersonStructuredData({
   description,
   url,
   image,
+  email,
   sameAs = [],
   worksFor = [],
   knowsAbout = []
@@ -33,6 +35,7 @@ export default function PersonStructuredData({
     "description": description,
     "url": url,
     "image": `https://www.alexfischman.dev${image}`,
+    ...(email ? { "email": `mailto:${email}` } : {}),
     "sameAs": sameAs,
     "worksFor": worksFor.map(org => ({
       "@type": "Organization",

@@ -1,210 +1,53 @@
-import React, { useState, useMemo } from 'react';
-import { Box, Typography, Chip, IconButton, Collapse } from '@mui/material';
-import Grid from '@mui/material/Grid2';
-import FilterListIcon from '@mui/icons-material/FilterList';
+import React from 'react';
+import Link from 'next/link';
 import { GetStaticProps } from 'next';
 import type { Experience } from '../../types/experience';
 import experiencesData from '../../data/experience.json';
-import ExperienceCard from '../../components/experience/ExperienceCard';
 import CustomHead from '@/components/common/Head';
+import PageLayout from '@/components/layout/PageLayout';
+import { Entry, Stream } from '@/components/af/Entry';
+import { firstSentence, groupWork, type WorkGroup } from '@/lib/work';
 
-export default function ExperiencePage({
-    experiences,
-}: {
-    experiences: Experience[];
-}) {
-    // State for selected companies and tags
-    const [selectedCompanies, setSelectedCompanies] = useState<string[]>([]);
-    const [selectedTags, setSelectedTags] = useState<string[]>([]);
-    // State for showing/hiding filters
-    const [filtersVisible, setFiltersVisible] = useState<boolean>(false);
-    const [hasClickedFilter, setHasClickedFilter] = useState<boolean>(false);
-
-    // Build a list of all companies from experiences
-    const allCompanies = useMemo(() => {
-        const companySet = new Set<string>();
-        experiences.forEach(exp => companySet.add(exp.company));
-        return Array.from(companySet);
-    }, [experiences]);
-
-    // Build a list of all tags from experiences
-    const allTags = useMemo(() => {
-        const tagSet = new Set<string>();
-        experiences.forEach(exp => {
-            exp.tags.forEach((tag: string) => tagSet.add(tag));
-        });
-        return Array.from(tagSet);
-    }, [experiences]);
-
-    // Toggle handlers for companies and tags
-    const toggleCompany = (company: string) => {
-        setSelectedCompanies(prev =>
-            prev.includes(company)
-                ? prev.filter(c => c !== company)
-                : [...prev, company]
-        );
-    };
-
-    const toggleTag = (tag: string) => {
-        setSelectedTags(prev =>
-            prev.includes(tag)
-                ? prev.filter(t => t !== tag)
-                : [...prev, tag]
-        );
-    };
-
-    // Filter experiences based on selected companies and tags
-    const filteredExperiences = useMemo(() => {
-        return experiences.filter(exp => {
-            const companyMatches =
-                selectedCompanies.length > 0
-                    ? selectedCompanies.includes(exp.company)
-                    : true;
-            const tagMatches =
-                selectedTags.length > 0
-                    ? selectedTags.every((tag: string) =>
-                        exp.tags.includes(tag)
-                    )
-                    : true;
-            return companyMatches && tagMatches;
-        });
-    }, [experiences, selectedCompanies, selectedTags]);
-
-    const handleFilterClick = () => {
-        setFiltersVisible(prev => !prev);
-        setHasClickedFilter(true);
-    };
-
+export default function WorkPage({ groups }: { groups: WorkGroup[] }) {
     return (
         <>
             <CustomHead
-                title="Experience | Alex Fischman – Founder & Senior Software Engineer"
-                description="Explore projects and professional experiences by Alex Fischman, including work at Microsoft, iOS development, Bluetooth protocols, and Smarter Weather."
+                title="Work | Alex Fischman"
+                description="Work by Alex Fischman: Smarter Weather, side projects, and ten years at Microsoft on Phone Link for iPhone, Phone Link, Windows and Windows Phone."
                 ogImage="/af_dark.png"
                 ogUrl="https://www.alexfischman.dev/experience"
-                keywords="Alex Fischman, experience, Microsoft, iOS, Bluetooth, cross-device, Smarter Weather"
+                keywords="Alex Fischman, work, experience, Microsoft, Phone Link, iOS, Bluetooth, cross-device, Smarter Weather"
             />
-            <Box sx={{ width: '100%', p: 0 }}>
-                {/* Header with title and filter toggle icon */}
-                <Box
-                    display="flex"
-                    justifyContent="space-between"
-                    alignItems="center"
-                    mb={2}
-                >
-                    {/* <Box sx={{ flexGrow: 1 }} /> */}
-                    <Box sx={{ display: 'flex', alignItems: 'center', position: 'relative' }}>
-                        <IconButton
-                            onClick={handleFilterClick}
-                            color="primary"
-                            sx={{
-                                animation: !hasClickedFilter ? 'pulse 2s ease-in-out infinite' : 'none',
-                                '@keyframes pulse': {
-                                    '0%': {
-                                        transform: 'scale(1)',
-                                        boxShadow: '0 0 0 0 rgba(25, 118, 210, 0.4)',
-                                    },
-                                    '70%': {
-                                        transform: 'scale(1.1)',
-                                        boxShadow: '0 0 0 10px rgba(25, 118, 210, 0)',
-                                    },
-                                    '100%': {
-                                        transform: 'scale(1)',
-                                        boxShadow: '0 0 0 0 rgba(25, 118, 210, 0)',
-                                    },
-                                },
-                            }}
-                        >
-                            <FilterListIcon />
-                        </IconButton>
-                    </Box>
-                </Box>
-
-                {/* Filter Controls */}
-                <Collapse in={filtersVisible}>
-                    <Box mb={4}>
-                        {/* Company Filters */}
-                        <Typography variant="h6" gutterBottom>
-                            Company:
-                        </Typography>
-                        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-                            {allCompanies.map(company => (
-                                <Chip
-                                    key={company}
-                                    label={company}
-                                    onClick={() => toggleCompany(company)}
-                                    variant={
-                                        selectedCompanies.includes(company)
-                                            ? 'filled'
-                                            : 'outlined'
-                                    }
-                                    color={
-                                        selectedCompanies.includes(company)
-                                            ? 'primary'
-                                            : 'default'
-                                    }
-                                    sx={{
-                                        transition: 'transform 0.2s ease',
-                                        '&:hover': { transform: 'scale(1.1)' },
-                                    }}
-                                />
-                            ))}
-                        </Box>
-
-                        {/* Tag Filters */}
-                        <Box mt={2}>
-                            <Typography variant="h6" gutterBottom>
-                                Skills:
-                            </Typography>
-                            <Box
-                                sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}
-                            >
-                                {allTags.map(tag => (
-                                    <Chip
-                                        key={tag}
-                                        label={tag}
-                                        onClick={() => toggleTag(tag)}
-                                        variant={
-                                            selectedTags.includes(tag)
-                                                ? 'filled'
-                                                : 'outlined'
-                                        }
-                                        color={
-                                            selectedTags.includes(tag)
-                                                ? 'primary'
-                                                : 'default'
-                                        }
-                                        sx={{
-                                            transition: 'transform 0.2s ease',
-                                            '&:hover': {
-                                                transform: 'scale(1.1)',
-                                            },
-                                        }}
-                                    />
-                                ))}
-                            </Box>
-                        </Box>
-                    </Box>
-                </Collapse>
-
-                {/* Render filtered experiences */}
-                <Grid container spacing={3}>
-                    {filteredExperiences.map((exp, index) => (
-                        <Grid key={index} size={{ xs: 12, sm: 6, md: 4 }}>
-                            <ExperienceCard experience={exp} />
-                        </Grid>
+            <PageLayout current="work" hero={<h1 className="af-title">Work</h1>}>
+                <Stream>
+                    {groups.map((g) => (
+                        <Entry key={g.id} id={g.id} when={<span className="af-entry-label">{g.org}</span>}>
+                            <div className="af-entry-body af-work">
+                                {g.title !== g.org && <h2 className="af-entry-title">{g.title}</h2>}
+                                <ul className="af-entry-sub">
+                                    {g.items.map((e) => (
+                                        <li key={e.slug}>
+                                            <Link href={`/experience/${e.slug}/`}>
+                                                <span className="af-entry-title">{e.title}</span>
+                                                <span className="af-entry-dek">{firstSentence(e.description)}</span>
+                                            </Link>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+                        </Entry>
                     ))}
-                </Grid>
-            </Box>
+                </Stream>
+            </PageLayout>
         </>
     );
 }
 
-export const getStaticProps: GetStaticProps<{ experiences: Experience[] }> = async () => {
-    const experiences: Experience[] = [...experiencesData].sort((a, b) => a.priority - b.priority);
+export const getStaticProps: GetStaticProps<{ groups: WorkGroup[] }> = async () => {
+    const experiences = experiencesData as Experience[];
     return {
         props: {
-            experiences,
+            groups: groupWork(experiences),
         },
     };
 };

@@ -1,21 +1,25 @@
 import React from 'react';
+import Link from 'next/link';
 import { GetStaticPaths, GetStaticProps } from 'next';
-import { Container } from '@mui/material';
 import ExperiencePage from '@/components/experience/ExperiencePage';
 import type { Experience } from '../../types/experience';
 import experiencesData from '../../data/experience.json';
 import CustomHead from '@/components/common/Head';
 import BreadcrumbStructuredData from '@/components/common/BreadcrumbStructuredData';
+import PageLayout from '@/components/layout/PageLayout';
+import { Entry, Stream } from '@/components/af/Entry';
+import { groupOf } from '@/lib/work';
 
 interface ExperienceSlugPageProps {
   experience: Experience;
+  group: { org: string; title: string } | null;
 }
 
-export default function ExperienceSlugPage({ experience }: ExperienceSlugPageProps) {
+export default function ExperienceSlugPage({ experience, group }: ExperienceSlugPageProps) {
   return (
     <>
       <CustomHead
-        title={`${experience.title} | Alex Fischman – Founder & Senior Software Engineer`}
+        title={`${experience.title} | Alex Fischman`}
         description={experience.description}
         ogImage={experience.ogImage || '/af_dark.png'}
         ogUrl={`https://www.alexfischman.dev/experience/${experience.slug}`}
@@ -24,19 +28,26 @@ export default function ExperienceSlugPage({ experience }: ExperienceSlugPagePro
       <BreadcrumbStructuredData
         items={[
           { name: "Home", url: "https://www.alexfischman.dev/" },
-          { name: "Experience", url: "https://www.alexfischman.dev/experience" },
+          { name: "Work", url: "https://www.alexfischman.dev/experience" },
           { name: experience.title, url: `https://www.alexfischman.dev/experience/${experience.slug}` }
         ]}
       />
-      <Container sx={{ p: 0 }}>
-        <ExperiencePage experience={experience} />
-      </Container>
+      <PageLayout current="work" tall={experience.title.length > 56} hero={<h1 className="af-title">{experience.title}</h1>}>
+        <ExperiencePage experience={experience} org={group?.org ?? experience.company} group={group && group.title !== group.org ? group.title : undefined} />
+        <Stream>
+          <Entry when={<span className="af-entry-label">More</span>}>
+            <div className="af-entry-body">
+              <Link className="af-more" href="/experience/">All work</Link>
+            </div>
+          </Entry>
+        </Stream>
+      </PageLayout>
     </>
   );
 }
 
 export const getStaticPaths: GetStaticPaths = async () => {
-  const experiences: Experience[] = [...experiencesData].sort((a, b) => a.priority - b.priority);
+  const experiences: Experience[] = [...(experiencesData as Experience[])].sort((a, b) => a.priority - b.priority);
   const paths = experiences.map((exp: Experience) => ({
     params: { slug: exp.slug },
   }));
@@ -48,12 +59,13 @@ export const getStaticPaths: GetStaticPaths = async () => {
 
 export const getStaticProps: GetStaticProps<ExperienceSlugPageProps> = async ({ params }) => {
   const { slug } = params as { slug: string };
-  const experiences: Experience[] = experiencesData;
+  const experiences = experiencesData as Experience[];
   const experience = experiences.find((exp: Experience) => exp.slug === slug);
   if (!experience) {
     return { notFound: true };
   }
+  const g = groupOf(experience);
   return {
-    props: { experience },
+    props: { experience, group: g ? { org: g.org, title: g.title } : null },
   };
 };

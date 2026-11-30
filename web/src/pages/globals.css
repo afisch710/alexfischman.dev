@@ -1,43 +1,79 @@
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+*, *::before, *::after { box-sizing: border-box; }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  color-scheme: light;
+  background: var(--page);
+  scroll-padding-top: calc(clamp(136px, 20svh, var(--band)) + 16px);
 }
-
-html,
-body {
-  max-width: 100vw;
-  overflow-x: hidden;
-  overscroll-behavior-y: none;
+html[data-theme="dark"] { color-scheme: dark; }
+@media (max-width: 860px) {
+  html { scroll-padding-top: calc(var(--band-phone) + 16px); }
 }
 
 body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-* {
-  box-sizing: border-box;
-  padding: 0;
   margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--font-sans);
 }
 
-a {
-  color: inherit;
-  text-decoration: none;
+.af-skip {
+  position: fixed; top: 8px; left: 8px; z-index: 10;
+  padding: 10px 16px; border-radius: var(--radius-pill);
+  background: var(--ink); color: var(--page); font-size: 15px; font-weight: 500; text-decoration: none;
+  transform: translateY(-200%);
+}
+.af-skip:focus-visible { transform: none; }
+
+/* the day's scene is set on <html> before first paint; the sky's name follows it */
+.af-sky-scene::after { content: "cirrus"; }
+[data-scene="fair"] .af-sky-scene::after { content: "fair"; }
+[data-scene="overcast"] .af-sky-scene::after { content: "overcast"; }
+[data-scene="fog"] .af-sky-scene::after { content: "fog"; }
+
+/* a taller opening sky for a title that runs long */
+.af-root.af-tall { --af-sky-h: clamp(300px, 44svh, 440px); }
+
+/* prose: what Markdown and the posts' own HTML produce */
+.af-prose img { display: block; max-width: 100%; height: auto; border-radius: var(--radius-block); }
+.af-prose figure, .af-prose p:has(> img:only-child) { max-width: var(--measure-wide); }
+.af-prose figcaption { margin-top: var(--head); font-size: 14px; color: var(--muted); max-width: 40em; }
+.af-prose pre code { font: inherit; }
+.af-prose table { border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.af-prose th, .af-prose td { text-align: left; padding: 6px 24px 6px 0; border-bottom: 1px solid var(--hairline); }
+.af-prose th { font-weight: 500; color: var(--muted); border-bottom-color: var(--border-strong); }
+.af-mermaid { max-width: var(--measure-wide); overflow-x: auto; }
+.af-mermaid svg { display: block; max-width: 100%; height: auto; margin-inline: auto; }
+
+/* a link to outside work, under a piece of work: the address under its title */
+.af-entry-sub .af-entry-host { font-family: var(--font-mono); font-size: 13px; color: var(--muted); }
+
+/* the footer's privacy control reads as one of its links */
+.af-foot button.af-foot-link {
+  display: inline-flex; align-items: center; min-height: var(--target); padding: 0;
+  font: inherit; color: inherit; background: none; border: 0; cursor: pointer;
+}
+.af-foot button.af-foot-link:hover { color: var(--ink); }
+
+/* privacy dialog */
+.af-dialog {
+  width: min(560px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 28px;
+  border: 1px solid var(--hairline); border-radius: var(--radius-block);
+  background: var(--page); color: var(--ink);
+  font-family: var(--font-sans); font-optical-sizing: auto; font-size: 17px; line-height: 1.55;
+}
+.af-dialog::backdrop { background: rgb(5 8 28 / 0.6); }
+.af-dialog h2 { margin: 0 0 var(--head); }
+.af-dialog p, .af-dialog ul { margin: 0 0 var(--head); }
+.af-dialog ul { padding-left: 1.2em; }
+.af-dialog .af-actions { margin-top: var(--block); }
+
+/* the Work page: each piece of work's line is its first sentence, kept to two lines */
+.af-work .af-entry-sub .af-entry-dek {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
 }
 
-@media (prefers-color-scheme: dark) {
-  html {
-    color-scheme: dark;
-  }
-}
+/* a list of links inside prose keeps the entry's look */
+.af-prose > .af-entry-sub { padding-left: 0; }
+.af-prose .af-entry-sub a { text-decoration: none; }
+.af-dialog button.af-more { padding: 0; font: inherit; font-size: 15px; font-weight: 500; color: inherit; background: none; border: 0; cursor: pointer; }
