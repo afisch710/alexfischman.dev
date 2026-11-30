@@ -8,7 +8,7 @@ import CustomHead from '@/components/common/Head';
 import PersonStructuredData from '@/components/common/StructuredData';
 import WebsiteStructuredData from '@/components/common/WebsiteStructuredData';
 import PageLayout from '@/components/layout/PageLayout';
-import { Entry, Now, PostEntry, Section, Stream } from '@/components/af/Entry';
+import { Entry, Now, Section, Stream } from '@/components/af/Entry';
 import Feature from '@/components/af/Feature';
 import { site } from '@/lib/site';
 
@@ -22,7 +22,8 @@ interface Role {
 }
 
 export default function Home({ posts }: { posts: Post[] }) {
-    const [latest, ...earlier] = posts;
+    // Only a post marked `featured: true` appears on Home (the large slot and the hero pill); every post is under Writing.
+    const featured = posts.find((post) => post.featured);
     const roles: Role[] = aboutData.roles;
 
     return (
@@ -70,7 +71,9 @@ export default function Home({ posts }: { posts: Post[] }) {
                     <>
                         <h1 className="af-display">{aboutData.headline}</h1>
                         <div className="af-hero-foot">
-                            {latest && <Link className="af-pill" href={`/blog/${latest.slug}/`}>Read the latest post</Link>}
+                            {featured
+                                ? <Link className="af-pill" href={`/blog/${featured.slug}/`}>Read the latest post</Link>
+                                : <Link className="af-pill" href="/experience/">See my work</Link>}
                             <span className="af-sky-note">Today&apos;s sky: <span className="af-sky-scene" /></span>
                         </div>
                     </>
@@ -86,8 +89,7 @@ export default function Home({ posts }: { posts: Post[] }) {
                             </div>
                         </div>
                     </Entry>
-                    {latest && <Feature post={latest} />}
-                    {earlier.map((post) => <PostEntry key={post.slug} post={post} />)}
+                    {featured && <Feature post={featured} />}
                     {roles.map((role) => (
                         <Entry key={`${role.when} ${role.title}`} when={<span>{role.when}</span>}>
                             <div className="af-entry-body">

@@ -19,6 +19,7 @@ export interface Post {
   ogImage: string | null;
   tags: string[];
   draft: boolean;
+  featured?: boolean;
   stats?: PostStat[];
   figure?: PostFigure | null;
 }
