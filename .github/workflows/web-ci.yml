@@ -25,7 +25,9 @@ jobs:
     - name: Probe Deploy Permissions (temporary)
       continue-on-error: true
       run: |
-        arn=$(aws sts get-caller-identity --query Arn --output text)
+        # The repo is public: the ARN and account id are masked and never echoed, and errors (which name them) are discarded.
+        arn=$(aws sts get-caller-identity --query Arn --output text 2>/dev/null) || arn=""
+        if [ -n "$arn" ]; then echo "::add-mask::$arn"; echo "::add-mask::$(cut -d: -f5 <<<"$arn")"; fi
         if denied=$(aws iam simulate-principal-policy --policy-source-arn "$arn" --action-names \
           lambda:CreateFunction lambda:UpdateFunctionCode lambda:UpdateFunctionConfiguration lambda:CreateFunctionUrlConfig \
           lambda:AddPermission lambda:PutFunctionConcurrency lambda:TagResource iam:CreateRole iam:AttachRolePolicy iam:PassRole \
@@ -45,15 +47,15 @@ jobs:
     - name: Lint CloudFormation
       run: cfn-lint web/cloudformation.yaml
 
-    - name: Check Sky API Handler
-      run: node web/scripts/sky-api-check.mjs
-
     - name: Set up Node.js
       uses: actions/setup-node@v4
       with:
         node-version: '20.10.0'
         cache: 'yarn'
         cache-dependency-path: web/yarn.lock
+
+    - name: Check Sky API Handler
+      run: node web/scripts/sky-api-check.mjs
 
     - name: Install Dependencies
       run: yarn install --frozen-lockfile

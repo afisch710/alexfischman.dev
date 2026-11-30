@@ -187,6 +187,11 @@ next = weather(c('clear-day', 9.9, 0, 0, 'none', 0, 0, 0), { name: '', zip: '606
   const res = await call({ q: '60614' });
   check('answer: empty name uses the ZIP', () => assert.equal(res.json.place, '60614, IL'));
 }
+next = weather(c('clear-day', 9.9, 0, 0, 'none', 0, 0, 0), { name: '', zip: '', region: '' });
+{
+  const res = await call({ q: 'somewhere' });
+  check('answer: no place name omits place', () => assert.deepEqual(res.json, { scene: 'fair', notice: 'N' }));
+}
 next = weather(c('clear-day', 9.9, 0, 0, 'none', 0, 0, 0), undefined, 'no-store');
 {
   const res = await call({ q: 'chicago-il' });

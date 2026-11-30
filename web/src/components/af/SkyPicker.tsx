@@ -1,4 +1,5 @@
-import React, { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { useRouter } from "next/router";
 import { SCENES, getSky, setSky, type Scene, type SkyState } from "@/lib/sky";
 
 const DEVELOPERS = "https://developers.smarterweather.com";
@@ -10,6 +11,7 @@ const MESSAGES = {
   "not-found": "No US place matches that.",
   unavailable: "The weather is unavailable right now.",
   location: "Location is off for this site. Try a city or ZIP.",
+  empty: "Type a US city or ZIP.",
 };
 
 // A typed place as the endpoint takes it: lowercase words without accents, joined by hyphens, at most eight words and 64 characters.
@@ -35,10 +37,23 @@ export default function SkyPicker() {
   const panel = useRef<HTMLDivElement>(null);
   const root = useRef<HTMLDivElement>(null);
   const request = useRef<AbortController | null>(null);
+  const attempt = useRef(0);
   const panelId = useId();
+  const router = useRouter();
+
+  // Ends any location or place lookup in flight: a later position or answer then changes nothing.
+  const cancel = useCallback(() => {
+    attempt.current++;
+    request.current?.abort();
+    request.current = null;
+  }, []);
 
   useLayoutEffect(() => setState(getSky()), []);
-  useEffect(() => () => request.current?.abort(), []);
+  useEffect(() => cancel, [cancel]);
+  // However the panel closes (a choice, Escape, a press outside, scrolling away), its lookup ends with it.
+  useEffect(() => {
+    if (!open) cancel();
+  }, [open, cancel]);
 
   const close = (focus: boolean) => {
     setOpen(false);
@@ -84,7 +99,7 @@ export default function SkyPicker() {
   }, [open]);
 
   const show = (next: Scene, src: SkyState["src"], place?: string, notice?: string) => {
-    request.current?.abort();
+    cancel();
     setSky(next, src, place, notice);
     setState(getSky());
     setStatus("");
@@ -92,14 +107,22 @@ export default function SkyPicker() {
   };
 
   const lookUp = async (params: string) => {
-    request.current?.abort();
+    cancel();
+    const token = attempt.current;
+    const current = () => token === attempt.current;
     const ctrl = new AbortController();
     request.current = ctrl;
     setStatus(MESSAGES.waiting);
     try {
-      const res = await fetch(`/api/sky?${params}`, { signal: ctrl.signal });
+      let res = await fetch(`/api/sky?${params}`, { signal: ctrl.signal });
+      // One retry for a busy endpoint (its single instance throttled, or its hourly budget spent).
+      if (res.status === 429 || res.status === 503) {
+        await new Promise((r) => setTimeout(r, 600));
+        if (!current()) return;
+        res = await fetch(`/api/sky?${params}`, { signal: ctrl.signal });
+      }
       const body = await res.json().catch(() => ({}));
-      if (ctrl.signal.aborted) return;
+      if (!current()) return;
       if (res.ok && (SCENES as readonly string[]).includes(body.scene)) {
         show(body.scene, "place", String(body.place || ""), typeof body.notice === "string" ? body.notice : undefined);
       } else if (body.error === "outside-coverage" || body.error === "not-found") {
@@ -108,16 +131,22 @@ export default function SkyPicker() {
         setStatus(MESSAGES.unavailable);
       }
     } catch {
-      if (!ctrl.signal.aborted) setStatus(MESSAGES.unavailable);
+      if (current()) setStatus(MESSAGES.unavailable);
     }
   };
 
   const locate = () => {
+    cancel();
     if (!navigator.geolocation) return setStatus(MESSAGES.location);
+    const token = attempt.current;
     setStatus(MESSAGES.waiting);
     navigator.geolocation.getCurrentPosition(
-      (pos) => lookUp(`lat=${pos.coords.latitude.toFixed(1)}&lon=${pos.coords.longitude.toFixed(1)}`),
-      () => setStatus(MESSAGES.location),
+      (pos) => {
+        if (token === attempt.current) lookUp(`lat=${pos.coords.latitude.toFixed(1)}&lon=${pos.coords.longitude.toFixed(1)}`);
+      },
+      () => {
+        if (token === attempt.current) setStatus(MESSAGES.location);
+      },
       { maximumAge: 600000, timeout: 8000 },
     );
   };
@@ -125,15 +154,18 @@ export default function SkyPicker() {
   const search = (e: React.FormEvent) => {
     e.preventDefault();
     const q = slug(query);
-    if (q) lookUp(`q=${q}`);
+    if (q) return lookUp(`q=${q}`);
+    cancel();
+    setStatus(MESSAGES.empty);
   };
 
   const back = () => {
     const today = document.documentElement.getAttribute("data-scene-today");
     const url = new URL(window.location.href);
     if (url.searchParams.has("sky")) {
+      // Through the router, so its history entry drops ?sky= too and browser Back does not bring it back.
       url.searchParams.delete("sky");
-      window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+      router.replace(url.pathname + url.search + url.hash, undefined, { shallow: true, scroll: false });
     }
     show((SCENES as readonly string[]).includes(today ?? "") ? (today as Scene) : "cirrus", "today");
   };
@@ -169,7 +201,7 @@ export default function SkyPicker() {
         title="Change the sky"
         onClick={toggle}
       >
-        <span className="af-sky-src">{place && `Sky over ${place.place}`}</span> <span className="af-sky-scene" />
+        <span className="af-sky-src">{place && (place.place ? `Sky over ${place.place}` : "Sky")}</span> <span className="af-sky-scene" />
       </button>
       <div id={panelId} ref={panel} className="af-sky-panel" role="group" aria-label="Change the sky" hidden={!open}>
         <div className="af-sky-scenes">

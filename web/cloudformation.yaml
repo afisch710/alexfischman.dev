@@ -84,6 +84,11 @@ Resources:
           AcmCertificateArn: !ImportValue alexfischman-dev:CertificateArn
           SslSupportMethod: sni-only
           MinimumProtocolVersion: TLSv1.2_2021
+        # A 503 passes through uncached (CloudFront otherwise keeps errors 10 s), so a retry reaches the origin.
+        # A 429 (the sky function throttled) is not among the codes CloudFront caches.
+        CustomErrorResponses:
+          - ErrorCode: 503
+            ErrorCachingMinTTL: 0
         PriceClass: PriceClass_100
         HttpVersion: http2
 
@@ -191,7 +196,7 @@ Resources:
                 const age = /max-age=(\d+)/.exec(cache);
                 return reply(200, {
                   scene,
-                  place: [loc.name || loc.zip, loc.region].filter(Boolean).join(', '),
+                  place: [loc.name || loc.zip, loc.region].filter(Boolean).join(', ') || undefined,
                   notice: body.attribution && body.attribution.notice,
                 }, age && !/no-store/.test(cache) ? `public, max-age=${age[1]}` : 'no-store');
               }

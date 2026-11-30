@@ -63,9 +63,9 @@ button.af-sky-note:hover .af-sky-scene::after, button.af-sky-note:focus-visible 
 .af-sky-panel[hidden] { display: none; }
 .af-sky-panel button, .af-sky-panel input { font: inherit; color: inherit; }
 .af-sky-panel button { cursor: pointer; }
-.af-sky-scenes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+.af-sky-scenes { display: flex; flex-wrap: wrap; gap: 6px; }
 .af-sky-scenes button {
-  min-height: var(--target); padding: 0 4px; border: 1px solid var(--hairline); border-radius: var(--radius-pill); background: none;
+  flex: 1 1 auto; min-height: var(--target); padding: 0 14px; border: 1px solid var(--hairline); border-radius: var(--radius-pill); background: none;
 }
 .af-sky-scenes button[aria-pressed="true"] { background: var(--ink); color: var(--page); border-color: var(--ink); }
 .af-sky-actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; }
@@ -87,6 +87,12 @@ button.af-sky-note:hover .af-sky-scene::after, button.af-sky-note:focus-visible 
 .af-sky-status { margin: 0; font-size: 13px; color: var(--muted); }
 .af-sky-foot { margin: 0; font-size: 12px; line-height: 1.45; color: var(--muted); }
 .af-sky-foot a, .af-sky-credit a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+/* links in small wrapping text: a ring around each line would cover the lines beside it, so focus is a tint and a heavier underline */
+.af-sky-foot a:focus-visible, .af-sky-credit a:focus-visible {
+  outline: none; border-radius: 2px; background: color-mix(in srgb, var(--focus) 24%, transparent);
+  text-decoration-thickness: 2px; text-decoration-color: var(--focus);
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
 /* the attribution while a place's sky shows */
 .af-sky-credit {
   margin: 0; max-width: 46ch; font-family: var(--font-mono); font-size: 11px; line-height: 1.5; text-align: right; white-space: normal;
