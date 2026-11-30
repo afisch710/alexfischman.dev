@@ -44,6 +44,12 @@ jobs:
       run: yarn install --frozen-lockfile
       working-directory: ./web
 
+    - name: Fetch Live Sky
+      run: node scripts/fetch-sky-live.mjs
+      working-directory: ./web
+      env:
+        SKY_PACKAGES_TOKEN: ${{ secrets.SKY_PACKAGES_TOKEN }}
+
     - name: Run Prebuild
       run: yarn prebuild
       working-directory: ./web

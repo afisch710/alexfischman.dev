@@ -120,3 +120,18 @@ gp
 8. Provide @afisch710 with a URL to the newly created pull request
 
 These instructions are required and not to be adapted by any agent unless @afisch710 has explicilty instructed otherwise.
+## Live sky
+
+The opening sky goes live from the private package `@smarterweather/sky-live`. Its runtime JavaScript is fetched in CI and CD and is never committed (`web/public/sky-live/` is gitignored); without it the site shows the baked poster and its drift.
+
+- **Pin:** `web/sky-live.json` holds the package, its exact `version` and the tarball's `integrity` (sha512). The fetch refuses a tarball that does not match it.
+- **Fetch:** `web/scripts/fetch-sky-live.mjs` packs the pinned version with a temporary npm config built from `SKY_PACKAGES_TOKEN` (deleted when it finishes), checks the integrity and that every poster in `web/public/sky/` is byte-identical to the package's, and copies the package's `.js`/`.mjs` files into `web/public/sky-live/<version>/`. `web/next.config.js` turns the live sky on only when that directory exists, so fetch before `yarn build` or `yarn dev`.
+- **Bump:** set `version` and `integrity` in `web/sky-live.json`, then run the fetch locally. If it reports a poster mismatch, the new version is a different bake: copy its posters into `web/public/sky/` in the same PR.
+- **Local live testing** (from `web/`, the token never printed or saved):
+  ```bash
+  SKY_PACKAGES_TOKEN="$(gh auth token)" node scripts/fetch-sky-live.mjs
+  yarn dev
+  ```
+  Without a token the fetch prints `live sky skipped: no token`, removes any earlier fetch, and the site builds with the poster.
+- **Deploys fail loud:** `web-cd.yml` runs the fetch with `SKY_LIVE_REQUIRED=1`, so a missing or expired token fails the deploy before anything is uploaded and the live site keeps its last deploy. `web-ci.yml` runs it without, so a PR shows a warning and builds the poster path instead.
+- **Token:** the `SKY_PACKAGES_TOKEN` repo secret is a classic PAT with `read:packages`, set 2026-11-30 with a 90-day expiry (about 2027-02-28). Rotating it means creating a new token and updating the `SKY_PACKAGES_TOKEN` secret before the old one expires.
