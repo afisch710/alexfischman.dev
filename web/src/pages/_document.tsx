@@ -1,14 +1,14 @@
 // pages/_document.tsx
 import Document, { Html, Head, Main, NextScript } from 'next/document';
+import { headScript } from '@/lib/sky';
 
 class MyDocument extends Document {
     render() {
         return (
-            <Html>
+            <Html lang="en">
                 <Head>
-                    {/* Only include truly global static meta tags here */}
+                    <script dangerouslySetInnerHTML={{ __html: headScript }} />
                     <link rel="icon" href="/af.ico" />
-                    <meta name="description" content="Software Engineering Portfolio" />
                 </Head>
                 <body>
                     <Main />

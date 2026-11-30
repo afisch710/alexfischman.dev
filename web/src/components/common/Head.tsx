@@ -19,7 +19,7 @@ export default function CustomHead({
     ogUrl = 'https://www.alexfischman.dev', // Default URL
     ogType = 'website', // Default OG type
     canonical,
-    keywords = 'Alex Fischman, software engineer, senior developer, Microsoft, Smarter Weather, weather technology, full stack development, product development',
+    keywords = 'Alex Fischman, Smarter Weather, founder, software engineer, Microsoft, Phone Link for iPhone, weather technology',
     author = 'Alex Fischman',
 }: HeadProps) {
     const fullCanonical = canonical ? `https://www.alexfischman.dev${canonical}` : ogUrl;
@@ -58,17 +58,13 @@ export default function CustomHead({
 
             {/* Additional SEO Meta Tags */}
             <meta name="viewport" content="width=device-width, initial-scale=1" />
-            <meta name="theme-color" content="#1976d2" />
-            <meta name="msapplication-TileColor" content="#1976d2" />
+            <meta name="theme-color" content="#05081c" />
+            <meta name="msapplication-TileColor" content="#05081c" />
             
             {/* Favicon */}
             <link rel="icon" href="/af.ico" />
             <link rel="apple-touch-icon" href="/af_large.png" />
             <link rel="manifest" href="/manifest.json" />
-            
-            {/* Preconnect to external domains for performance */}
-            <link rel="preconnect" href="https://fonts.googleapis.com" />
-            <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
             
             {/* RSS Feed */}
             <link rel="alternate" type="application/rss+xml" title="Alex Fischman Blog" href="/rss.xml" />

@@ -14,14 +14,15 @@
         "framework": "Next.js 15.2 (Pages Router)",
         "runtime": "React 19",
         "language": "TypeScript 5.x",
-        "styling": "Material-UI v6 (emotion)",
-        "animation": "framer-motion 12",
+        "styling": "Plain global CSS: design tokens (tokens.css) and af- components (af.css) in web/src/styles",
+        "animation": "CSS scroll-driven animation for the collapsing sky, with a small script fallback",
         "markdown": "gray-matter + react-markdown",
         "build_tools": [
             "ts-node for pre-build scripts",
             "shell post-build script"
         ],
-        "package_manager": "Yarn (lockfile in repo)"
+        "package_manager": "Yarn (lockfile in repo)",
+        "fonts": "Inter variable with optical sizing via next/font (self-hosted at build)"
     },
     "rendering_strategy": {
         "output_mode": "Static export (next export → web/out)",
@@ -56,9 +57,9 @@
         "npm_script": "yarn prebuild (run automatically before yarn build)"
     },
     "directory_layout_web": {
-        "src/components": "UI building blocks (blog, experience, common, layout, weather visualizer, etc.)",
+        "src/components": "UI building blocks: layout (header, sky, footer, theme switch), af (timeline entries, feature, stats), blog, experience, github, common",
         "src/pages": "Pages Router entry points",
-        "public/": "Static assets (images, icons, OG pictures)",
+        "public/": "Static assets (images, icons, OG pictures, sky posters in public/sky)",
         "scripts/": "Node/TS utilities run during CI",
         "out/": "Generated static site after build/export"
     },
@@ -131,13 +132,11 @@
             "next": "15.2.0",
             "react": "19.0.0",
             "react-dom": "19.0.0",
-            "@mui/material": "6.4.6",
-            "@emotion/react": "11.14.0",
-            "framer-motion": "12.4.10",
             "gray-matter": "4.0.3",
             "react-markdown": "10.1.0",
             "remark": "15.0.1",
-            "remark-gfm": "4.0.1"
+            "remark-gfm": "4.0.1",
+            "mermaid": "11.9.0"
         },
         "devDependencies": {
             "typescript": "5.x",

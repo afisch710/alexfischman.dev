@@ -4,18 +4,56 @@ declare module '*.json' {
 }
 
 // Specific declarations for our data files with relative paths
-declare module '../data/about.json' {
-  const value: {
-    title: string;
-    description: string;
-    ogImage: string;
-    content: string[];
-    contact: {
-      email: string;
-      linkedin: string;
-      github: string;
-    };
+interface AboutRole {
+  when: string;
+  title: string;
+  org: string;
+  line?: string;
+  work?: { title: string; line: string; href: string }[];
+  more?: { label: string; href: string };
+}
+
+interface AboutData {
+  title: string;
+  description: string;
+  ogImage: string;
+  headline: string;
+  now: string;
+  sections: { label: string; paragraphs: string[] }[];
+  roles: AboutRole[];
+  contact: {
+    email: string;
+    linkedin: string;
+    github: string;
   };
+}
+
+interface GithubProfileJson {
+  totalContributions: number;
+  monthlyContributions: Record<string, number>;
+  commitContributions: number;
+  issueContributions: number;
+  prContributions: number;
+  prReviewContributions: number;
+  followersCount: number;
+  followingCount: number;
+  starredCount: number;
+  reposContributedToCount: number;
+  languageCount: Record<string, number>;
+  workflows: {
+    total: number;
+    success: number;
+    failure: number;
+  };
+}
+
+declare module '../data/about.json' {
+  const value: AboutData;
+  export default value;
+}
+
+declare module '@/data/about.json' {
+  const value: AboutData;
   export default value;
 }
 
@@ -53,15 +91,7 @@ declare module '../data/experience.json' {
 }
 
 declare module '../data/github-profile.json' {
-  const value: {
-    totalContributions: number;
-    monthlyContributions: Record<string, number>;
-    workflows: {
-      total: number;
-      success: number;
-      failure: number;
-    };
-  };
+  const value: GithubProfileJson;
   export default value;
 }
 
@@ -100,14 +130,6 @@ declare module '@/data/experience.json' {
 }
 
 declare module '@/data/github-profile.json' {
-  const value: {
-    totalContributions: number;
-    monthlyContributions: Record<string, number>;
-    workflows: {
-      total: number;
-      success: number;
-      failure: number;
-    };
-  };
+  const value: GithubProfileJson;
   export default value;
 } 

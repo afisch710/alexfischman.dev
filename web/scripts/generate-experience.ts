@@ -47,7 +47,7 @@ async function main() {
 
   // Read the experience JSON file.
   const fileContents = fs.readFileSync(inputPath, "utf8");
-  let experiences = JSON.parse(fileContents);
+  let experiences = JSON.parse(fileContents).filter((exp) => !exp.hidden);
 
   // Process each experience entry.
   for (const exp of experiences) {

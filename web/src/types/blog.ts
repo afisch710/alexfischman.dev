@@ -1,3 +1,15 @@
+export interface PostStat {
+  value: string;
+  label: string;
+  was?: string;
+}
+
+export interface PostFigure {
+  src: string;
+  alt: string;
+  caption?: string;
+}
+
 export interface Post {
   title: string;
   date: string;
@@ -7,4 +19,6 @@ export interface Post {
   ogImage: string | null;
   tags: string[];
   draft: boolean;
-} 
+  stats?: PostStat[];
+  figure?: PostFigure | null;
+}

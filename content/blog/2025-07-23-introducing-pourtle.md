@@ -1,13 +1,12 @@
 ---
 title: "Introducing Pourtle"
 date: "2025-07-24T20:00:00Z"
-description: "Moving your content between your devices"
+description: "Moving your content between your devices."
 tags: ["web-development", "react", "webrtc", "aws", "serverless", "p2p", "personal-project", "product-design"]
 draft: false
 ---
 
 # <a href="https://pourtle.com" style="color:rgb(78, 158, 237);; font-weight: inherit; text-decoration: underline;">Pourtle</a>'s Backstory
-\
 This isn't a startup, but it was fun to give this project one of those startup-y names. Find a word that feels related to your product in some way, then mess with it a little bit to create a spelling that resembles that word. But it cannot be directly that word. Something something cool factor.
 
 Spoiler, I thought of **portal** first as my relevant word. A few hours of creative brainstorming, ideation, and long discussion, and Pourtle was born. It's like it was meant to be.
@@ -31,11 +30,8 @@ Okay, enough spotlighting what is not the biggest problem the world is facing to
 I saw an opportunity for a fun project that adds regular and simple value to my life. I have a lot of devices and a lot of content across those devices. And I fairly often need to move my content between my devices. So I built myself (and any of you that want to try it) a connection between my devices to move my content.
 
 Like a portal. Sorry, pourtle **.
-<br/>
-<br/>
 
 # Overview
-\
 **30 second elevator pitch! Read quick!**
 
 Need to move a photo, file, link, or more between your phone and computer?
@@ -50,11 +46,8 @@ No accounts, no uploads, no storing your content somewhere in the cloud. Just a 
 <figcaption style="text-align: center; font-size: 0.98em; color: #aaa; margin-top: 0.5em;">
   Pourtle user experience as seen on both computer and phone
 </figcaption>
-<br/>
-<br/>
 
 # Technically Speaking
-\
 One of my favorite things about software engineering is the ability to imagine something, and then just build it. It can sometimes feel like creating art out of logic, and more often than not the only resource required is time.
 
 The more you do this though, the more you realize how frameworks can expedite that process and hone in your thinking to a high-quality solution. I lean into that here.
@@ -190,8 +183,6 @@ sequenceDiagram
     A->>B: File chunks over DataChannel
     B-->>A: Progress acknowledgments
 ```
-<br/>
-<br/>
 
 #### Conscious Design Decisions
 
@@ -215,6 +206,4 @@ Feel free to check it out! [Repo](https://github.com/afisch710/quick-relay)
 ## I Love Feedback
 
 Thanks for taking the time to read this post and hopefully you had a chance to play around with [pourtle.com](https://pourtle.com). If you notice any issues, have any feedback, or just want to have a conversation, you can absolutely reach out to me at any of the social links below.
-<br/>
-<br/>
 Cheers!

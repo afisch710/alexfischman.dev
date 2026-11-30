@@ -1,159 +1,67 @@
-import React, { useEffect, useRef } from 'react';
-import { Box } from '@mui/material';
-import mermaid from 'mermaid';
+import React, { useEffect, useId, useRef } from 'react';
 
 interface MermaidDiagramProps {
   chart: string;
-  id?: string;
 }
 
-// Initialize Mermaid with simple, working configuration
-mermaid.initialize({
-  startOnLoad: false,
-  theme: 'default',
-  securityLevel: 'loose',
-  fontFamily: 'inherit',
-});
+function token(name: string) {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+}
 
-export default function MermaidDiagram({ chart, id }: MermaidDiagramProps) {
+// Renders a Mermaid diagram in the page's own colors, and again when the theme changes.
+export default function MermaidDiagram({ chart }: MermaidDiagramProps) {
   const ref = useRef<HTMLDivElement>(null);
-  const chartId = id || `mermaid-${Math.random().toString(36).substr(2, 9)}`;
+  const id = `mermaid-${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
 
   useEffect(() => {
-    if (ref.current) {
+    let cancelled = false;
+    let run = 0;
+    const draw = async () => {
+      const mine = ++run;
+      const { default: mermaid } = await import('mermaid');
+      const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+      mermaid.initialize({
+        startOnLoad: false,
+        securityLevel: 'loose',
+        theme: 'base',
+        fontFamily: token('--font-sans'),
+        themeVariables: {
+          darkMode: dark,
+          background: token('--page'),
+          primaryColor: token('--raised'),
+          primaryTextColor: token('--ink'),
+          primaryBorderColor: token('--border-strong'),
+          lineColor: token('--muted'),
+          textColor: token('--ink'),
+          noteBkgColor: token('--page'),
+          noteTextColor: token('--ink'),
+          noteBorderColor: token('--border-strong'),
+          actorBkg: token('--raised'),
+          actorBorder: token('--border-strong'),
+          actorTextColor: token('--ink'),
+          signalColor: token('--ink'),
+          signalTextColor: token('--ink'),
+          labelBoxBkgColor: token('--raised'),
+          labelTextColor: token('--ink'),
+          sequenceNumberColor: token('--page'),
+        },
+      });
       try {
-        // Important: Set loading text first (this seems to fix the timing issue!)
-        ref.current.innerHTML = 'Loading diagram...';
-        
-        // Small delay to ensure proper initialization
-        setTimeout(() => {
-          if (ref.current) {
-            // Render the Mermaid diagram
-            mermaid.render(chartId, chart).then((result: { svg: string }) => {
-              if (ref.current) {
-                ref.current.innerHTML = result.svg;
-              }
-            }).catch((error: Error) => {
-              console.error('Mermaid rendering error:', error);
-              if (ref.current) {
-                ref.current.innerHTML = `<pre style="color: red; padding: 1rem; background: #ffebee; border-radius: 4px;">Error rendering diagram: ${error.message}</pre>`;
-              }
-            });
-          }
-        }, 10); // Small 10ms delay
-        
-      } catch (error: any) {
-        console.error('Mermaid error:', error);
-        if (ref.current) {
-          ref.current.innerHTML = `<pre style="color: red; padding: 1rem; background: #ffebee; border-radius: 4px;">Error: ${error}</pre>`;
-        }
+        const { svg } = await mermaid.render(`${id}-${mine}`, chart);
+        if (!cancelled && mine === run && ref.current) ref.current.innerHTML = svg;
+      } catch (error) {
+        console.error('Mermaid rendering error:', error);
+        if (!cancelled && ref.current) ref.current.textContent = chart;
       }
-    }
-  }, [chart, chartId]);
+    };
+    draw();
+    const watch = new MutationObserver(draw);
+    watch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    return () => {
+      cancelled = true;
+      watch.disconnect();
+    };
+  }, [chart, id]);
 
-  return (
-    <Box
-      ref={ref}
-      sx={{
-        my: 3,
-        textAlign: 'center',
-        '& svg': {
-          maxWidth: '100%',
-          height: 'auto',
-        },
-        // Force white text for better readability
-        '& text': {
-          fill: '#ffffff !important',
-        },
-        '& .messageText': {
-          fill: '#ffffff !important',
-        },
-        '& .labelText': {
-          fill: '#ffffff !important',
-        },
-        // Make note boxes outline-only (transparent background)
-        '& .note': {
-          fill: 'transparent !important',
-          stroke: '#ffffff !important',
-        },
-        '& .noteBox': {
-          fill: 'transparent !important',
-          stroke: '#ffffff !important',
-        },
-        '& rect.note': {
-          fill: '#555 !important',
-          stroke: '#ffffff !important',
-        },
-        // Make all arrows white
-        '& .arrowheadPath': {
-          fill: '#ffffff !important',
-          stroke: '#ffffff !important',
-        },
-        '& .messageLine0, & .messageLine1': {
-          stroke: '#ffffff !important',
-        },
-        '& path': {
-          stroke: '#ffffff !important',
-        },
-        '& marker path': {
-          fill: '#ffffff !important',
-          stroke: '#ffffff !important',
-        },
-        // Actor boxes styling
-        '& .actor': {
-          fill: '#2d2d2d !important',
-          stroke: '#ffffff !important',
-        },
-        '& rect.actor': {
-          fill: '#2d2d2d !important',
-          stroke: '#ffffff !important',
-        },
-        // Comprehensive actor text overrides
-        '& .actor text': {
-          fill: '#ffffff !important',
-        },
-        '& text.actor': {
-          fill: '#ffffff !important',
-        },
-        '& .actor-label': {
-          fill: '#ffffff !important',
-        },
-        '& g.actor text': {
-          fill: '#ffffff !important',
-        },
-        // More aggressive text overrides
-        '& svg text': {
-          fill: '#ffffff !important',
-        },
-        '& g text': {
-          fill: '#ffffff !important',
-        },
-        '& tspan': {
-          fill: '#ffffff !important',
-        },
-        '& .sequenceNumber': {
-          fill: '#ffffff !important',
-        },
-        // IMPORTANT: Note box text overrides MUST come last to override the above
-        '& .note text': {
-          fill: '#ffffff !important',
-        },
-        '& .noteText': {
-          fill: '#ffffff !important',
-        },
-        '& g.note text': {
-          fill: '#ffffff !important',
-        },
-        '& rect.note + text': {
-          fill: '#ffffff !important',
-        },
-        '& g[class*="note"] text': {
-          fill: '#ffffff !important',
-        },
-        '& text[class*="note"]': {
-          fill: '#ffffff !important',
-        },
-      }}
-    />
-  );
-} 
+  return <div ref={ref} className="af-mermaid" role="img" aria-label="Diagram" />;
+}

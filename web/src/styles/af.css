@@ -1,0 +1,390 @@
+/* alexfischman.dev components. Every class starts af-; colors, lengths and curves are tokens from tokens.css.
+   Structure: a page opens on the sky, which holds the header and the page's copy. On scroll the sky's lower edge rises
+   to a band behind the header and stays there; the page is one column with a rail (the timeline, or an article) that
+   scrolls under it.
+   The page sets data-theme="light" or "dark" on <html> before first paint (stored choice, else the system preference). */
+
+.af-root {
+  --af-gutter: max(var(--gutter-min), min(5.6vw, var(--gutter)));
+  --af-hdr: var(--header);
+  --af-band: clamp(136px, 20svh, var(--band));
+  --af-sky-h: clamp(240px, 36svh, var(--sky-page));
+  --af-rise: calc(var(--af-sky-h) * 0.56);
+  --af-rise-end: calc(var(--af-band) - var(--af-hdr) + 12px);
+  --af-ease: var(--ease-band);
+  --af-rail: var(--rail);
+  --af-rail-gap: clamp(20px, 2.4vw, 32px);
+  font-family: var(--font-sans);
+  font-optical-sizing: auto;
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--ink);
+  background: var(--page);
+  -webkit-font-smoothing: antialiased;
+}
+.af-root.af-home { --af-sky-h: clamp(440px, 64svh, var(--sky)); --af-rise: calc(var(--af-sky-h) * 0.5); }
+@media (max-width: 860px) {
+  .af-root { --af-hdr: var(--header-phone); --af-band: var(--band-phone); }
+}
+.af-root :where(h1, h2, h3, p, ul, ol, dl, dd, figure, table) { margin: 0; }
+.af-root :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: var(--radius-focus); }
+
+/* ---- type ---- */
+.af-display { font-size: clamp(38px, 5.5vw, 80px); font-weight: 500; letter-spacing: -0.042em; line-height: 1; text-wrap: balance; }
+.af-title { font-size: clamp(30px, 3.7vw, 54px); font-weight: 500; letter-spacing: -0.036em; line-height: 1.04; text-wrap: balance; }
+.af-mission { font-size: clamp(24px, 2.9vw, 42px); font-weight: 500; letter-spacing: -0.032em; line-height: 1.14; max-width: 24em; text-wrap: balance; }
+.af-h2 { font-size: clamp(22px, 2.1vw, 30px); font-weight: 500; letter-spacing: -0.028em; line-height: 1.15; text-wrap: balance; }
+.af-lead { font-size: clamp(17px, 1.45vw, 21px); line-height: 1.45; letter-spacing: -0.012em; color: var(--muted); max-width: 34em; text-wrap: pretty; }
+.af-body { font-size: 17px; line-height: 1.55; max-width: var(--measure-body); text-wrap: pretty; }
+.af-h3 { font-size: 17px; font-weight: 500; letter-spacing: -0.012em; }
+.af-label { font-size: 14px; font-weight: 500; letter-spacing: -0.005em; }
+.af-note { font-size: 14px; color: var(--muted); max-width: 40em; }
+.af-mono { font-family: var(--font-mono); font-size: 13px; line-height: 1.6; font-variant-numeric: tabular-nums; }
+.af-quiet { color: var(--muted); }
+.af-lnk { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.af-lnk:hover { text-decoration-thickness: 2px; }
+
+/* ---- now: the sunrise dot and its word. The one use of sunrise outside a chart ---- */
+.af-now { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-sans); font-size: 13px; font-weight: 500; letter-spacing: 0; line-height: 1.55; color: var(--accent-text); white-space: nowrap; }
+.af-now::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: var(--radius-pill); background: var(--accent); }
+
+/* ---- the sky: a poster over its baked gradient; the day scene in Day, its night in Night.
+   Each scene has a wide poster and a tall one; a box taller than it is wide takes the tall one ---- */
+.af-sky {
+  --af-day-wide: url("/sky/cirrus-desktop.webp"), linear-gradient(to bottom, #7a9cbe, #81a1c2, #a6bbcd, #93b1cc, #88add0, #8db3d6, #95bedd, #b6d2de);
+  --af-day-tall: url("/sky/cirrus-phone.webp"), linear-gradient(to bottom, #6e96be, #709ac3, #cad5dc, #a6bcd2, #92b3d3, #99bad9, #9cc2e0, #bbd5e0);
+  --af-night-wide: url("/sky/ncirrus-desktop.webp"), linear-gradient(to bottom, #091332, #08112f, #091432, #0a1535, #0b1636, #0d1839, #0e193b, #0e193b);
+  --af-night-tall: url("/sky/ncirrus-phone.webp"), linear-gradient(to bottom, #081331, #0a1433, #0a1433, #0a1535, #0c1738, #0d1839, #0e193b, #0e193b);
+  --af-day: var(--af-day-wide);
+  --af-night: var(--af-night-wide);
+  position: relative;
+  background-color: var(--page);
+  background-image: var(--af-day);
+  background-size: cover, 100% 100%;
+  background-position: 50% 0, 0 0;
+  background-repeat: no-repeat;
+  overflow: clip;
+}
+[data-theme="dark"] .af-sky { background-image: var(--af-night); }
+[data-scene="fair"] .af-sky {
+  --af-day-wide: url("/sky/fair-desktop.webp"), linear-gradient(to bottom, #6392be, #739dc4, #79a2c7, #82a8cb, #7fa9d1, #85b0d7, #95bede, #b7d2df);
+  --af-day-tall: url("/sky/fair-phone.webp"), linear-gradient(to bottom, #6593c0, #749dc5, #88a8ca, #96b2d0, #8bb0d3, #8cb5d9, #9ac2e0, #bad5e1);
+  --af-night-wide: url("/sky/nclear-desktop.webp"), linear-gradient(to bottom, #091433, #0a1534, #0a1535, #0b1636, #0c1738, #0d183a, #0e193b, #0e193b);
+  --af-night-tall: url("/sky/nclear-phone.webp"), linear-gradient(to bottom, #091433, #0a1534, #0a1535, #0b1636, #0c1738, #0d183a, #0e193b, #0e193b);
+}
+[data-scene="overcast"] .af-sky {
+  --af-day-wide: url("/sky/overcast-desktop.webp"), linear-gradient(to bottom, #a9adab, #abafad, #a8adab, #a5a9a7, #a5a9a7, #9da2a0, #959a98, #777c7d);
+  --af-day-tall: url("/sky/overcast-phone.webp"), linear-gradient(to bottom, #a9aeac, #acb1af, #a8adab, #a3a7a5, #a8adab, #a3a8a6, #949897, #747a7c);
+  --af-night-wide: url("/sky/nmostly-desktop.webp"), linear-gradient(to bottom, #0a122b, #0a122a, #0a122b, #0e1630, #111a36, #151e3a, #16203d, #17203d);
+  --af-night-tall: url("/sky/nmostly-phone.webp"), linear-gradient(to bottom, #0a122a, #0a122b, #0a122b, #0d1630, #121b37, #151f3b, #17203d, #17203d);
+}
+[data-scene="fog"] .af-sky {
+  --af-day-wide: url("/sky/fog-desktop.webp"), linear-gradient(to bottom, #aebac2, #b1bdc5, #b7c2ca, #b5c1c9, #b0bbc3, #a9aeb2, #a6abae, #aaadae);
+  --af-day-tall: url("/sky/fog-phone.webp"), linear-gradient(to bottom, #afbbc3, #b4c0c8, #bfcad0, #bbc7ce, #b0bac1, #acb4b9, #9e9fa0, #abadae);
+  --af-night-wide: url("/sky/nmostly-desktop.webp"), linear-gradient(to bottom, #0a122b, #0a122a, #0a122b, #0e1630, #111a36, #151e3a, #16203d, #17203d);
+  --af-night-tall: url("/sky/nmostly-phone.webp"), linear-gradient(to bottom, #0a122a, #0a122b, #0a122b, #0d1630, #121b37, #151f3b, #17203d, #17203d);
+}
+@media (max-aspect-ratio: 1/1) {
+  .af-sky { --af-day: var(--af-day-tall); --af-night: var(--af-night-tall); }
+}
+
+.af-sky-note { font-family: var(--font-mono); font-size: 13px; line-height: 1.6; white-space: nowrap; }
+
+/* ---- the sky's window: fixed at the top of the page. At scroll 0 it is the opening sky; scrolling shortens it to the band
+   behind the header, where it stays. af-win is the window (fixed, opaque, above the column). af-pic holds the picture and
+   counter-moves, so the sky stays put while the window's lower edge rises. af-rise is the page's ground rising over the
+   low sky. af-tail fades the column's lines out under the band. No grade, scrim or box. ---- */
+.af-win, [data-theme="dark"] .af-win { background-image: none; }
+.af-win {
+  position: fixed; inset: 0 0 auto 0; height: var(--af-sky-h); z-index: 3; overflow: visible;
+  pointer-events: none; background-color: var(--page); color: var(--on-sky);
+}
+.af-clip { position: absolute; inset: 0 0 4px 0; overflow: clip; }
+.af-pic {
+  position: absolute; inset: 0 0 auto 0; height: var(--af-screen, 100lvh);
+  background-image: var(--af-day); background-size: cover, 100% 100%; background-position: 50% 0, 0 0; background-repeat: no-repeat;
+}
+[data-theme="dark"] .af-pic { background-image: var(--af-night); }
+.af-rise {
+  position: absolute; left: 0; right: 0; bottom: 0; height: var(--af-rise); border-bottom: 4px solid var(--page);
+  background: linear-gradient(to bottom,
+    transparent 0%,
+    color-mix(in srgb, var(--page) 3%, transparent) 12%,
+    color-mix(in srgb, var(--page) 11%, transparent) 25%,
+    color-mix(in srgb, var(--page) 26%, transparent) 40%,
+    color-mix(in srgb, var(--page) 50%, transparent) 56%,
+    color-mix(in srgb, var(--page) 74%, transparent) 71%,
+    color-mix(in srgb, var(--page) 91%, transparent) 85%,
+    color-mix(in srgb, var(--page) 98%, transparent) 92%,
+    var(--page) 97%);
+}
+.af-tail {
+  position: absolute; left: 0; right: 0; top: 100%; height: 20px; opacity: 0;
+  background: linear-gradient(to bottom, var(--page), color-mix(in srgb, var(--page) 0%, transparent));
+}
+@keyframes af-win { to { transform: translateY(calc(var(--af-band) - var(--af-sky-h))); } }
+@keyframes af-pic { to { transform: translateY(calc(var(--af-sky-h) - var(--af-band))); } }
+@keyframes af-rise { to { height: var(--af-rise-end); } }
+@keyframes af-tail { 0%, 70% { opacity: 0; } to { opacity: 1; } }
+@keyframes af-fade { 0%, 25% { opacity: 1; visibility: visible; } 70%, 100% { opacity: 0; visibility: hidden; } }
+/* scroll-driven: the edge leads the column and never covers it; the copy holds still with the picture while the ground rises over it */
+@supports (animation-timeline: scroll()) {
+  .af-win, .af-pic, .af-rise, .af-tail, .af-hero {
+    animation-duration: 1ms; animation-fill-mode: both; animation-timing-function: var(--af-ease);
+    animation-timeline: scroll(root block);
+    animation-range: 0px calc(var(--af-sky-h) - var(--af-band));
+  }
+  .af-win { animation-name: af-win; }
+  .af-pic { animation-name: af-pic; }
+  .af-rise { animation-name: af-rise; }
+  .af-tail { animation-name: af-tail; animation-timing-function: linear; }
+  .af-hero { animation-name: af-pic, af-fade; animation-timing-function: var(--af-ease), linear; }
+}
+/* the same mapping drawn from two numbers a script sets on af-root where animation-timeline is unsupported:
+   --af-x, the scroll's progress through the range (0 to 1), and --af-k, the same eased. !important outranks an animation.
+   Setting both to 1 by hand draws the band at rest, for a still. */
+.af-root[data-af-band="script"] .af-win { transform: translate3d(0, calc((var(--af-band) - var(--af-sky-h)) * var(--af-k, 0)), 0) !important; }
+.af-root[data-af-band="script"] .af-pic { transform: translate3d(0, calc((var(--af-sky-h) - var(--af-band)) * var(--af-k, 0)), 0) !important; }
+.af-root[data-af-band="script"] .af-rise { height: calc(var(--af-rise) + (var(--af-rise-end) - var(--af-rise)) * var(--af-k, 0)) !important; }
+.af-root[data-af-band="script"] .af-tail { opacity: clamp(0, (var(--af-x, 0) - 0.7) / 0.3, 1) !important; }
+.af-root[data-af-band="script"] .af-hero { transform: translate3d(0, calc((var(--af-sky-h) - var(--af-band)) * var(--af-k, 0)), 0) !important; opacity: clamp(0, (0.7 - var(--af-x, 0)) / 0.45, 1) !important; visibility: var(--af-hero-v, visible) !important; }
+/* the column: the timeline or an article. It starts where the opening sky ends and scrolls under the band */
+.af-main { position: relative; z-index: 1; min-width: 0; min-height: 100lvh; box-sizing: border-box; padding-top: var(--af-sky-h); container: col / inline-size; }
+/* a box that stands in for the screen, for previews and mockups: the header and the sky's window fix to it.
+   It sets --af-screen to the height of the screen it stands for, and --af-sky-h and --af-band in px */
+.af-stage { position: relative; transform: translateZ(0); overflow: clip; }
+.af-stage .af-main { min-height: 0; }
+
+/* ---- header: fixed at the top, on the sky at every scroll position; no bar, border or blur. Its ink and focus ring are on-sky ---- */
+.af-hdr {
+  position: fixed; inset: 0 0 auto 0; z-index: 5; box-sizing: border-box;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  height: var(--af-hdr);
+  padding-inline: var(--af-gutter);
+  color: var(--on-sky);
+}
+.af-hdr :focus-visible { outline-color: currentColor; }
+.af-mark { display: inline-flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; font-size: 15px; font-weight: 600; letter-spacing: -0.02em; min-height: var(--target); white-space: nowrap; }
+.af-mark img { width: 28px; height: 28px; display: block; }
+.af-mark .af-mark-night { display: none; }
+[data-theme="dark"] .af-mark .af-mark-day { display: none; }
+[data-theme="dark"] .af-mark .af-mark-night { display: block; }
+.af-nav { display: flex; align-items: center; gap: 0 clamp(20px, 2.4vw, 30px); font-size: 15px; font-weight: 500; letter-spacing: -0.01em; }
+.af-nav a { position: relative; display: inline-flex; align-items: center; min-height: var(--target); color: inherit; text-decoration: none; }
+.af-nav a::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 8px; height: 1.5px;
+  background: currentColor; transform: scaleX(0); transform-origin: 0 50%; transition: transform 0.16s var(--ease-out);
+}
+.af-nav a:hover::after, .af-nav a[aria-current="page"]::after { transform: scaleX(1); }
+@media (max-width: 359px) {
+  .af-mark-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+
+/* ---- pills ---- */
+.af-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--actions-row) var(--block); }
+.af-pill {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: var(--target); padding: 0 22px; border-radius: var(--radius-pill); border: 0;
+  font: inherit; font-size: 15px; font-weight: 500; letter-spacing: -0.01em; white-space: nowrap;
+  background: var(--ink); color: var(--page); text-decoration: none; cursor: pointer;
+}
+.af-more {
+  display: inline-flex; align-items: center; gap: 8px; min-height: var(--target);
+  font-size: 15px; font-weight: 500; letter-spacing: -0.01em; color: inherit; text-decoration: none;
+}
+.af-more::after {
+  content: ""; flex: none; width: 7px; height: 7px; border-top: 1.5px solid; border-right: 1.5px solid;
+  transform: rotate(45deg); transition: transform 0.16s var(--ease-out);
+}
+.af-more:hover::after { transform: translateX(3px) rotate(45deg); }
+
+/* ---- hero: the copy on the sky, at the opening sky's foot. One headline; on the home page also a lead, the page's one pill and the sky's name.
+   af-copy clips it to the sky's edge. The copy holds still with the picture, so the rising ground covers it from below, and it never
+   reaches the header; it has faded out 70% of the way to the band ---- */
+.af-copy { position: absolute; inset: 0 0 4px 0; overflow: clip; }
+.af-hero {
+  position: absolute; left: 0; right: 0; bottom: 0; pointer-events: auto;
+  display: grid; gap: 18px; justify-items: start;
+  padding: 0 var(--af-gutter) clamp(20px, 2.8svh, 28px);
+}
+.af-hero > * { min-width: 0; }
+.af-hero .af-lead { color: inherit; }
+.af-hero :focus-visible { outline-color: currentColor; }
+.af-hero-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; width: 100%; margin-top: 4px; }
+@media (max-width: 340px) { .af-display { font-size: 34px; } }
+
+/* ---- timeline: the page as one stream of ruled entries, newest first. A rail for when, a body for what.
+   Lives in af-main; the rail folds above the body when the column is under 760px wide ---- */
+.af-stream { list-style: none; margin: 0; padding: 0 var(--af-gutter); }
+.af-stream--closing { padding-bottom: clamp(72px, 9vw, var(--closing)); }
+.af-entry {
+  display: grid; grid-template-columns: var(--af-rail) minmax(0, 1fr); column-gap: var(--af-rail-gap); align-items: start;
+  max-width: calc(var(--af-rail) + var(--af-rail-gap) + var(--measure-wide));
+  padding-block: var(--row); border-top: 1px solid var(--hairline);
+}
+.af-entry:first-child { border-top: 0; }
+.af-article + .af-stream .af-entry:first-child { border-top: 1px solid var(--hairline); }
+.af-entry--lead { padding-block: clamp(32px, 4.5vw, var(--entry)); }
+.af-entry-when { display: grid; gap: 2px; align-content: start; justify-items: start; font-family: var(--font-mono); font-size: 13px; line-height: 2; color: var(--muted); font-variant-numeric: tabular-nums; }
+.af-entry--lead .af-entry-when { padding-top: 3px; }
+.af-entry-body { display: grid; gap: 2px; min-width: 0; justify-items: start; }
+.af-entry-body > * { min-width: 0; }
+.af-entry--lead .af-entry-body { gap: var(--block); justify-items: stretch; }
+.af-entry-title { font-size: 17px; font-weight: 500; letter-spacing: -0.012em; text-wrap: balance; }
+.af-entry-org { color: var(--muted); font-weight: 400; }
+.af-entry-label { font-family: var(--font-sans); font-size: 14px; font-weight: 500; letter-spacing: -0.005em; line-height: 1.86; }
+.af-entry-dek { font-size: 14px; color: var(--muted); max-width: 40em; text-wrap: pretty; }
+/* an entry that is one link: a post, a piece of work */
+a.af-entry-body { position: relative; padding-right: 32px; color: inherit; text-decoration: none; min-height: var(--target); align-content: center; }
+a.af-entry-body::after {
+  content: ""; position: absolute; right: 2px; top: 10px; width: 7px; height: 7px; border-top: 1.5px solid var(--muted); border-right: 1.5px solid var(--muted);
+  transform: rotate(45deg); transition: transform 0.16s var(--ease-out);
+}
+a.af-entry-body:hover .af-entry-title { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a.af-entry-body:hover::after { transform: translateX(3px) rotate(45deg); }
+/* work nested in a role */
+.af-entry-sub { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 2px; width: 100%; }
+.af-entry-sub a { display: grid; gap: 2px; padding: 8px 0; color: inherit; text-decoration: none; }
+.af-entry-sub a:hover .af-entry-title { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+@container col (max-width: 760px) {
+  .af-entry { grid-template-columns: minmax(0, 1fr); row-gap: 2px; }
+  .af-entry-when { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; }
+  .af-entry--lead .af-entry-when { padding-top: 0; margin-bottom: 8px; }
+}
+
+/* ---- feature: the newest post as a lead entry, with one figure from it ---- */
+.af-feature-title { color: inherit; text-decoration: none; }
+.af-feature-title:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.12em; }
+.af-feature-head { display: grid; gap: var(--head); }
+
+/* ---- article: a post under its sky. The rail holds the date, the body is prose ---- */
+.af-article {
+  display: grid; grid-template-columns: var(--af-rail) minmax(0, 1fr); column-gap: var(--af-rail-gap); align-items: start;
+  max-width: calc(var(--af-rail) + var(--af-rail-gap) + var(--measure-wide));
+  padding: clamp(20px, 3vw, 40px) var(--af-gutter) clamp(48px, 7vw, var(--entry)); box-sizing: content-box;
+}
+.af-article > * { min-width: 0; }
+@container col (max-width: 760px) {
+  .af-article { grid-template-columns: minmax(0, 1fr); row-gap: 12px; }
+}
+
+/* ---- stats: a ruled row of figures ---- */
+.af-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 0 var(--block); width: 100%; max-width: var(--measure-wide); margin: 0; border-top: 1px solid var(--hairline); }
+.af-stat { display: grid; align-content: start; gap: 2px; padding: 14px 0 0; min-width: 0; }
+.af-stat-v { font-size: clamp(24px, 2.9vw, 42px); font-weight: 500; letter-spacing: -0.032em; line-height: 1.14; font-variant-numeric: tabular-nums; }
+.af-stat-k { font-size: 14px; font-weight: 500; letter-spacing: -0.005em; }
+.af-stat-was { font-size: 14px; color: var(--muted); }
+@media (max-width: 560px) {
+  .af-stats { grid-template-columns: minmax(0, 1fr); }
+  .af-stat { grid-template-columns: 4.6em minmax(0, 1fr); gap: 0 12px; align-items: baseline; padding: 10px 0; border-bottom: 1px solid var(--hairline); }
+  .af-stat-v { grid-row: 1 / span 2; }
+}
+
+/* ---- chart frame: a figure drawn on the page's own ground. Title and legend above, note and numbers below ---- */
+.af-chart { margin: 0; display: grid; gap: var(--head); width: 100%; max-width: var(--measure-wide); min-width: 0; }
+.af-chart-title { font-size: 17px; font-weight: 500; letter-spacing: -0.012em; }
+.af-chart-title span { font-weight: 400; color: var(--muted); }
+.af-legend { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 14px; color: var(--muted); }
+.af-legend li { display: inline-flex; align-items: center; gap: 8px; }
+.af-legend i { flex: none; width: 12px; height: 12px; border-radius: var(--radius-mark); }
+.af-chart-plot { min-width: 0; }
+.af-chart-plot svg { display: block; width: 100%; height: auto; overflow: visible; }
+.af-chart figcaption { font-size: 14px; color: var(--muted); max-width: 40em; }
+/* the three phases, the ramp, and the texture for a partial period; text in a chart is ink or muted, never a series color */
+.af-c-p0 { background-color: var(--predawn); fill: var(--predawn); }
+.af-c-p1 { background-color: var(--dawn); fill: var(--dawn); }
+.af-c-p2 { background-color: var(--accent); fill: var(--accent); }
+.af-c-r0 { background-color: var(--raised); fill: var(--raised); }
+.af-c-r1 { background-color: var(--ramp-1); fill: var(--ramp-1); }
+.af-c-r2 { background-color: var(--ramp-2); fill: var(--ramp-2); }
+.af-c-r3 { background-color: var(--ramp-3); fill: var(--ramp-3); }
+.af-c-partial { background-image: repeating-linear-gradient(135deg, transparent 0 3px, var(--page) 3px 5px); }
+.af-c-grid { stroke: var(--hairline); }
+.af-c-axis { stroke: var(--border-strong); }
+.af-c-tick { fill: var(--muted); font: 400 12px var(--font-sans); font-variant-numeric: tabular-nums; }
+.af-c-val { fill: var(--ink); font: 500 12px var(--font-sans); font-variant-numeric: tabular-nums; }
+/* columns: a small static column chart in plain HTML. --n columns, each bar's height is --v of the axis maximum */
+.af-cols { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 10px; font-size: 12px; line-height: 1; color: var(--muted); font-variant-numeric: tabular-nums; }
+.af-cols-y { display: flex; flex-direction: column; justify-content: space-between; text-align: right; margin-block: -6px; }
+.af-cols-bars {
+  list-style: none; margin: 0; padding: 0; height: clamp(150px, 20vw, 240px);
+  display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 0 2px; align-items: end;
+  border-bottom: 1px solid var(--border-strong);
+  background: linear-gradient(var(--hairline), var(--hairline)) 0 0 / 100% 1px no-repeat,
+    linear-gradient(var(--hairline), var(--hairline)) 0 25% / 100% 1px no-repeat,
+    linear-gradient(var(--hairline), var(--hairline)) 0 50% / 100% 1px no-repeat,
+    linear-gradient(var(--hairline), var(--hairline)) 0 75% / 100% 1px no-repeat;
+}
+.af-cols-bars li { position: relative; height: calc(var(--v) * 100%); min-height: 1px; border-radius: var(--radius-mark) var(--radius-mark) 0 0; }
+.af-cols-bars b { position: absolute; left: 50%; bottom: calc(100% + 5px); transform: translateX(-50%); font-weight: 500; color: var(--ink); white-space: nowrap; }
+.af-cols-x { grid-column: 2; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 0 2px; white-space: nowrap; }
+.af-cols-x span:last-child { text-align: right; }
+@media (max-width: 560px) { .af-cols-x .af-cols-opt { display: none; } }
+/* the numbers behind a chart */
+.af-data summary { display: inline-flex; align-items: center; min-height: var(--target); font-size: 14px; font-weight: 500; cursor: pointer; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.af-data-scroll { overflow-x: auto; }
+.af-data table { border-collapse: collapse; font: inherit; font-size: 14px; font-variant-numeric: tabular-nums; }
+.af-data th, .af-data td { text-align: right; padding: 6px 0 6px 24px; border-bottom: 1px solid var(--hairline); white-space: nowrap; }
+.af-data th:first-child, .af-data td:first-child { text-align: left; padding-left: 0; }
+.af-data th { font-weight: 500; color: var(--muted); border-bottom-color: var(--border-strong); }
+
+/* ---- code block ---- */
+.af-code { margin: 0; background: var(--raised); border-radius: var(--radius-block); padding: 16px 20px; overflow-x: auto; font-family: var(--font-mono); font-size: 13px; line-height: 1.6; color: var(--ink); max-width: var(--measure-wide); }
+
+/* ---- prose: a post's body. Text at measure-rows, figures and code at measure-wide ---- */
+.af-prose { max-width: var(--measure-wide); font-size: 17px; line-height: 1.55; }
+.af-prose > * { max-width: var(--measure-rows); }
+.af-prose > * + * { margin-top: var(--block); }
+.af-prose > :first-child { margin-top: 0; }
+.af-prose > :is(figure, pre, .af-stats, .af-data) { max-width: var(--measure-wide); margin-block: calc(var(--block) * 2); }
+.af-prose > p, .af-prose > ul, .af-prose > ol, .af-prose > blockquote { max-width: var(--measure-body); text-wrap: pretty; }
+.af-prose h2 { font-size: clamp(22px, 2.1vw, 30px); font-weight: 500; letter-spacing: -0.028em; line-height: 1.15; text-wrap: balance; margin-top: calc(var(--block) * 3); }
+.af-prose h3 { font-size: 17px; font-weight: 500; letter-spacing: -0.012em; margin-top: calc(var(--block) * 2); }
+.af-prose :is(h2, h3) + * { margin-top: var(--head); }
+.af-prose a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.af-prose a:hover { text-decoration-thickness: 2px; }
+.af-prose > :is(ul, ol) { padding-left: 1.2em; }
+.af-prose > :is(ul, ol) > li + li { margin-top: 6px; }
+.af-prose blockquote { margin-inline: 0; padding-left: 20px; border-left: 1px solid var(--border-strong); color: var(--muted); }
+.af-prose :not(pre) > code { font-family: var(--font-mono); font-size: 0.9em; }
+.af-prose hr { border: 0; border-top: 1px solid var(--hairline); margin-block: calc(var(--block) * 2); }
+
+/* ---- theme switch: System, Light, Dark; the chosen one is underlined ---- */
+.af-theme { display: inline-flex; align-items: center; gap: 2px; font-size: 14px; color: var(--muted); }
+.af-theme > span { margin-right: 8px; }
+.af-theme button { position: relative; min-height: var(--target); padding: 0 10px; font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+.af-theme button::after {
+  content: ""; position: absolute; left: 10px; right: 10px; bottom: 11px; height: 1.5px;
+  background: currentColor; transform: scaleX(0); transform-origin: 0 50%; transition: transform 0.16s var(--ease-out);
+}
+.af-theme button[aria-pressed="true"] { color: var(--ink); }
+.af-theme button[aria-pressed="true"]::after { transform: scaleX(1); }
+
+/* ---- footer ---- */
+.af-foot {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--block);
+  position: relative; z-index: 1;
+  padding: 20px var(--af-gutter) 40px; border-top: 1px solid var(--hairline);
+  font-size: 14px; color: var(--muted);
+}
+.af-foot nav { display: flex; flex-wrap: wrap; gap: 0 22px; margin-right: auto; }
+.af-foot a { color: inherit; text-decoration: none; display: inline-flex; align-items: center; min-height: var(--target); }
+.af-foot a:hover { color: var(--ink); }
+.af-foot-copy { flex-basis: 100%; }
+
+/* reduced motion: the window's edge follows the scroll one to one, as a sticky edge does */
+@media (prefers-reduced-motion: reduce) {
+  .af-root { --af-ease: linear; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .af-root *, .af-root *::before, .af-root *::after { transition: none !important; }
+}
+
+/* ---- headshot on About, share on a post ---- */
+.af-headshot { width: 112px; height: 112px; border-radius: var(--radius-pill); object-fit: cover; }
+.af-share {
+  justify-self: start; display: inline-flex; align-items: center; min-height: var(--target); padding: 0;
+  font: 500 14px var(--font-sans); letter-spacing: -0.005em; color: var(--ink); background: none; border: 0; cursor: pointer;
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px;
+}
+.af-share:hover { text-decoration-thickness: 2px; }
