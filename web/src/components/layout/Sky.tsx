@@ -10,14 +10,15 @@ type SkyLiveModule = {
 };
 
 // The opening sky: fixed at the top, it collapses to the band behind the header on scroll. The hero is the copy on it.
-// Once idle, the live sky takes over from the poster in af-pic; on any failure the poster and its drift stay.
+// Once idle, the live sky takes over from the poster in af-pic (it stays on the poster under reduced motion);
+// on any failure the poster and its drift stay.
 export default function Sky({ children }: { children: React.ReactNode }) {
   const pic = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const el = pic.current;
     const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
-    if (!SKY_LIVE || !el || saveData || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!SKY_LIVE || !el || saveData) return;
     let cancelled = false;
     let stop: (() => void) | undefined;
     const start = async () => {

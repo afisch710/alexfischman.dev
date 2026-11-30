@@ -49,6 +49,7 @@ jobs:
       working-directory: ./web
       env:
         SKY_PACKAGES_TOKEN: ${{ secrets.SKY_PACKAGES_TOKEN }}
+        SKY_LIVE_REQUIRED: if-token
 
     - name: Run Prebuild
       run: yarn prebuild

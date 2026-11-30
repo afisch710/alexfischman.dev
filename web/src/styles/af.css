@@ -111,7 +111,7 @@
 @media (prefers-reduced-motion: reduce) { .af-drift { animation: none; } }
 /* the live sky's canvas, in the poster's own box at the drift's first keyframe, so the first live frame lands where the
    poster is. It fades in over the poster, which freezes in place and hides once the fade ends; if the live sky drops back,
-   the drift reappears at once and resumes while the canvas fades out */
+   the canvas goes and the drift reappears at once, resuming where it paused */
 .af-canvas {
   position: absolute; top: 0; left: -3%; width: 106%; height: 100%; object-fit: cover; object-position: 50% 0;
   transform: translate3d(-2%, 0, 0); opacity: 0; visibility: hidden; transition: opacity .8s ease, visibility 0s linear .8s;

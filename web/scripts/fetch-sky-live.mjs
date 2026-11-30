@@ -1,9 +1,11 @@
 // Fetches the pinned live sky package (sky-live.json) and copies its runtime JavaScript into public/sky-live/<version>/.
-// Needs SKY_PACKAGES_TOKEN (read:packages). Without it, or on any failure, it skips and the site keeps the poster;
-// with SKY_LIVE_REQUIRED=1 it exits 1 instead. Never commits, prints or keeps the token.
+// Needs SKY_PACKAGES_TOKEN (read:packages). Without it, or on any failure, it skips and the site keeps the poster.
+// SKY_LIVE_REQUIRED=1 makes any failure exit 1; SKY_LIVE_REQUIRED=if-token does too, except a missing token.
+// The token reaches npm only through its environment: it is never written to disk or printed.
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -12,12 +14,26 @@ const web = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const out = path.join(web, 'public', 'sky-live');
 const posters = path.join(web, 'public', 'sky');
 const token = process.env.SKY_PACKAGES_TOKEN || '';
-const required = process.env.SKY_LIVE_REQUIRED === '1';
+const mode = process.env.SKY_LIVE_REQUIRED || '';
+const required = mode === '1' || (mode === 'if-token' && Boolean(token));
 const ci = Boolean(process.env.GITHUB_ACTIONS);
 
 class Skip extends Error {}
 
 const redact = (s) => (token ? String(s).split(token).join('***') : String(s));
+
+// Next's bundled terser, printing the parsed code without its comments: no compression, no renaming, module syntax kept.
+function stripComments(name, code) {
+  let res;
+  try {
+    const terser = createRequire(path.join(web, 'package.json'))('next/dist/compiled/terser');
+    res = terser.minify_sync(code, { module: true, ecma: 2020, compress: false, mangle: false, format: { comments: false } });
+  } catch (e) {
+    throw new Skip(`could not strip comments from ${name}: ${e.message}`);
+  }
+  if (!res.code) throw new Skip(`stripping comments emptied ${name}`);
+  return res.code;
+}
 
 function main() {
   const pin = JSON.parse(fs.readFileSync(path.join(web, 'sky-live.json'), 'utf8'));
@@ -32,9 +48,10 @@ function main() {
   try {
     const scope = pkg.split('/')[0];
     const userconfig = path.join(tmp, 'npmrc');
+    // npm expands the variable from its own environment; the file never holds the token.
     fs.writeFileSync(
       userconfig,
-      `${scope}:registry=https://npm.pkg.github.com\n//npm.pkg.github.com/:_authToken=${token}\n`,
+      `${scope}:registry=https://npm.pkg.github.com\n//npm.pkg.github.com/:_authToken=\${SKY_PACKAGES_TOKEN}\n`,
       { mode: 0o600 },
     );
     const packDir = path.join(tmp, 'pack');
@@ -42,6 +59,7 @@ function main() {
     const npm = spawnSync('npm', ['pack', `${pkg}@${version}`, '--userconfig', userconfig, '--pack-destination', packDir], {
       cwd: tmp,
       encoding: 'utf8',
+      env: { ...process.env, SKY_PACKAGES_TOKEN: token },
     });
     if (npm.status !== 0) {
       const lines = `${npm.stderr || ''}\n${npm.error ? npm.error.message : ''}`.split('\n').map((l) => l.trim());
@@ -74,7 +92,7 @@ function main() {
       .readdirSync(x, { withFileTypes: true })
       .filter((d) => d.isFile() && /\.m?js$/.test(d.name))
       .map((d) => d.name);
-    for (const f of runtime) fs.copyFileSync(path.join(x, f), path.join(dest, f));
+    for (const f of runtime) fs.writeFileSync(path.join(dest, f), stripComments(f, fs.readFileSync(path.join(x, f), 'utf8')));
 
     const sky = JSON.parse(fs.readFileSync(path.join(x, 'sky.json'), 'utf8'));
     const want = ['index.mjs', 'skyLive.js', 'liveSky.js', 'frameBudget.mjs', ...(sky.files || []).filter((f) => !f.endsWith('.webp'))];
