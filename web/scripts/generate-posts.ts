@@ -27,6 +27,7 @@ const posts = filenames
       tags: data.tags || [],
       stats: data.stats || [],
       figure: data.figure || null,
+      featured: data.featured === true,
       draft: (() => {
         if (typeof data.draft === 'boolean') return data.draft;
         if (typeof data.draft === 'string') {
