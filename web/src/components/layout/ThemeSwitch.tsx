@@ -15,6 +15,7 @@ function stored(): Choice {
 function apply(choice: Choice) {
   const dark = choice === "dark" || (choice === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
   document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+  document.documentElement.classList.toggle("af-dark", dark);
 }
 
 export default function ThemeSwitch() {

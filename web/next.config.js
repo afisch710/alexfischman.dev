@@ -1,6 +1,17 @@
+const fs = require('fs');
+const path = require('path');
+const skyLive = require('./sky-live.json');
+
+// The live sky's runtime directory when scripts/fetch-sky-live.mjs has fetched the pinned version, else "" (the poster).
+const skyLiveDir = `/sky-live/${skyLive.version}/`;
+const hasSkyLive = fs.existsSync(path.join(__dirname, 'public', skyLiveDir, 'index.mjs'));
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  env: {
+    NEXT_PUBLIC_SKY_LIVE: hasSkyLive ? skyLiveDir : '',
+  },
   // Configure static export
   output: 'export',
   // Ensure images are optimized
