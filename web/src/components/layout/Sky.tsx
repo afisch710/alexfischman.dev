@@ -4,7 +4,7 @@ import React from "react";
 export default function Sky({ children }: { children: React.ReactNode }) {
   return (
     <div className="af-sky af-win">
-      <div className="af-clip"><div className="af-pic" /></div>
+      <div className="af-clip"><div className="af-pic"><div className="af-drift" /></div></div>
       <div className="af-rise" />
       <div className="af-copy"><div className="af-hero">{children}</div></div>
       <div className="af-tail" />

@@ -9,9 +9,7 @@
   --af-hdr: var(--header);
   --af-band: clamp(136px, 20svh, var(--band));
   --af-sky-h: clamp(240px, 36svh, var(--sky-page));
-  --af-rise: calc(var(--af-sky-h) * 0.56);
-  --af-rise-end: calc(var(--af-band) - var(--af-hdr) + 12px);
-  --af-ease: var(--ease-band);
+  --af-rise: calc((var(--af-band) - var(--af-hdr) + 12px) * 1.3);
   --af-rail: var(--rail);
   --af-rail-gap: clamp(20px, 2.4vw, 32px);
   font-family: var(--font-sans);
@@ -22,7 +20,7 @@
   background: var(--page);
   -webkit-font-smoothing: antialiased;
 }
-.af-root.af-home { --af-sky-h: clamp(440px, 64svh, var(--sky)); --af-rise: calc(var(--af-sky-h) * 0.5); }
+.af-root.af-home { --af-sky-h: clamp(440px, 64svh, var(--sky)); }
 @media (max-width: 860px) {
   .af-root { --af-hdr: var(--header-phone); --af-band: var(--band-phone); }
 }
@@ -100,11 +98,17 @@
   pointer-events: none; background-color: var(--page); color: var(--on-sky);
 }
 .af-clip { position: absolute; inset: 0 0 4px 0; overflow: clip; }
-.af-pic {
-  position: absolute; inset: 0 0 auto 0; height: var(--af-screen, 100lvh);
+.af-pic { position: absolute; inset: 0 0 auto 0; height: var(--af-screen, 100lvh); }
+/* the poster itself, a little wider than the screen, drifting slowly sideways so the still sky feels alive.
+   A transform on its own layer: the compositor moves it, nothing repaints */
+.af-drift {
+  position: absolute; inset: 0 -3%;
   background-image: var(--af-day); background-size: cover, 100% 100%; background-position: 50% 0, 0 0; background-repeat: no-repeat;
+  animation: af-drift 90s ease-in-out infinite alternate; will-change: transform;
 }
-[data-theme="dark"] .af-pic { background-image: var(--af-night); }
+[data-theme="dark"] .af-drift { background-image: var(--af-night); }
+@keyframes af-drift { from { transform: translate3d(-2%, 0, 0); } to { transform: translate3d(2%, 0, 0); } }
+@media (prefers-reduced-motion: reduce) { .af-drift { animation: none; } }
 .af-rise {
   position: absolute; left: 0; right: 0; bottom: 0; height: var(--af-rise); border-bottom: 4px solid var(--page);
   background: linear-gradient(to bottom,
@@ -118,36 +122,41 @@
     color-mix(in srgb, var(--page) 98%, transparent) 92%,
     var(--page) 97%);
 }
+.af-win, .af-pic { will-change: transform; }
+.af-hero { will-change: opacity; }
 .af-tail {
   position: absolute; left: 0; right: 0; top: 100%; height: 20px; opacity: 0;
   background: linear-gradient(to bottom, var(--page), color-mix(in srgb, var(--page) 0%, transparent));
 }
 @keyframes af-win { to { transform: translateY(calc(var(--af-band) - var(--af-sky-h))); } }
 @keyframes af-pic { to { transform: translateY(calc(var(--af-sky-h) - var(--af-band))); } }
-@keyframes af-rise { to { height: var(--af-rise-end); } }
 @keyframes af-tail { 0%, 70% { opacity: 0; } to { opacity: 1; } }
-@keyframes af-fade { 0%, 25% { opacity: 1; visibility: visible; } 70%, 100% { opacity: 0; visibility: hidden; } }
-/* scroll-driven: the edge leads the column and never covers it; the copy holds still with the picture while the ground rises over it */
+@keyframes af-fade { to { opacity: 0; } }
+/* visibility is its own animation: in the same keyframes it would pull the copy's fade off the compositor */
+@keyframes af-hide { 0%, 99.9% { visibility: visible; } to { visibility: hidden; } }
+/* scroll-driven: the sky's edge moves with the page, one to one, until it settles into the band; the picture holds still
+   behind it. The copy rides up with the page and has faded out by the time it is halfway to the header */
 @supports (animation-timeline: scroll()) {
-  .af-win, .af-pic, .af-rise, .af-tail, .af-hero {
-    animation-duration: 1ms; animation-fill-mode: both; animation-timing-function: var(--af-ease);
+  .af-win, .af-pic, .af-tail, .af-hero {
+    animation-duration: 1ms; animation-fill-mode: both; animation-timing-function: linear;
     animation-timeline: scroll(root block);
     animation-range: 0px calc(var(--af-sky-h) - var(--af-band));
   }
   .af-win { animation-name: af-win; }
   .af-pic { animation-name: af-pic; }
-  .af-rise { animation-name: af-rise; }
   .af-tail { animation-name: af-tail; animation-timing-function: linear; }
-  .af-hero { animation-name: af-pic, af-fade; animation-timing-function: var(--af-ease), linear; }
+  .af-hero {
+    animation-name: af-fade, af-hide; animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1), linear;
+    animation-range: 0px calc((var(--af-sky-h) - var(--af-band)) * 0.45);
+  }
 }
-/* the same mapping drawn from two numbers a script sets on af-root where animation-timeline is unsupported:
-   --af-x, the scroll's progress through the range (0 to 1), and --af-k, the same eased. !important outranks an animation.
+/* the same mapping drawn from two numbers a script sets on the window where animation-timeline is unsupported:
+   --af-x, the scroll's progress through the range (0 to 1), and --af-k, the same (kept for stills). !important outranks an animation.
    Setting both to 1 by hand draws the band at rest, for a still. */
 .af-root[data-af-band="script"] .af-win { transform: translate3d(0, calc((var(--af-band) - var(--af-sky-h)) * var(--af-k, 0)), 0) !important; }
 .af-root[data-af-band="script"] .af-pic { transform: translate3d(0, calc((var(--af-sky-h) - var(--af-band)) * var(--af-k, 0)), 0) !important; }
-.af-root[data-af-band="script"] .af-rise { height: calc(var(--af-rise) + (var(--af-rise-end) - var(--af-rise)) * var(--af-k, 0)) !important; }
 .af-root[data-af-band="script"] .af-tail { opacity: clamp(0, (var(--af-x, 0) - 0.7) / 0.3, 1) !important; }
-.af-root[data-af-band="script"] .af-hero { transform: translate3d(0, calc((var(--af-sky-h) - var(--af-band)) * var(--af-k, 0)), 0) !important; opacity: clamp(0, (0.7 - var(--af-x, 0)) / 0.45, 1) !important; visibility: var(--af-hero-v, visible) !important; }
+.af-root[data-af-band="script"] .af-hero { opacity: clamp(0, 1 - var(--af-x, 0) / 0.45, 1) !important; visibility: var(--af-hero-v, visible) !important; }
 /* the column: the timeline or an article. It starts where the opening sky ends and scrolls under the band */
 .af-main { position: relative; z-index: 1; min-width: 0; min-height: 100lvh; box-sizing: border-box; padding-top: var(--af-sky-h); container: col / inline-size; }
 /* a box that stands in for the screen, for previews and mockups: the header and the sky's window fix to it.
@@ -372,10 +381,6 @@ a.af-entry-body:hover::after { transform: translateX(3px) rotate(45deg); }
 .af-foot a:hover { color: var(--ink); }
 .af-foot-copy { flex-basis: 100%; }
 
-/* reduced motion: the window's edge follows the scroll one to one, as a sticky edge does */
-@media (prefers-reduced-motion: reduce) {
-  .af-root { --af-ease: linear; }
-}
 @media (prefers-reduced-motion: reduce) {
   .af-root *, .af-root *::before, .af-root *::after { transition: none !important; }
 }

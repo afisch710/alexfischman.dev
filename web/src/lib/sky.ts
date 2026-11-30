@@ -25,31 +25,30 @@ export function afSky(root: HTMLElement, scroller: Window | HTMLElement = window
   const probe = document.createElement("div");
   probe.style.cssText = "position:absolute;visibility:hidden;pointer-events:none;width:0;height:var(--af-band)";
   root.appendChild(probe);
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const bez = (t: number, a: number, b: number) => { const u = 1 - t; return 3 * u * u * t * a + 3 * u * t * t * b + t * t * t; };
-  const ease = (x: number) => {
-    if (still) return x;
-    let lo = 0, hi = 1, t = x;
-    for (let i = 0; i < 24; i++) { t = (lo + hi) / 2; if (bez(t, 0.33, 0.3) < x) lo = t; else hi = t; }
-    return bez(t, 0.5, 1);
-  };
+  let range = 0;
+  const measure = () => { range = Math.max(0, win.offsetHeight - probe.offsetHeight); };
   let queued = false;
+  let last = -1;
   const place = () => {
     queued = false;
-    const range = Math.max(0, win.offsetHeight - probe.offsetHeight);
     const y = scroller === window ? window.scrollY : (scroller as HTMLElement).scrollTop;
     const x = range > 0 ? Math.min(1, Math.max(0, y / range)) : 1;
-    root.style.setProperty("--af-x", String(x));
-    root.style.setProperty("--af-k", String(ease(x)));
-    root.style.setProperty("--af-hero-v", x >= 0.7 ? "hidden" : "visible");
+    if (x === last) return;
+    last = x;
+    // Set on the window, not the root, so only the sky's own subtree restyles each frame.
+    win.style.setProperty("--af-x", String(x));
+    win.style.setProperty("--af-k", String(x));
+    win.style.setProperty("--af-hero-v", x >= 0.45 ? "hidden" : "visible");
   };
   const tick = () => { if (!queued) { queued = true; requestAnimationFrame(place); } };
+  const resize = () => { measure(); last = -1; tick(); };
   scroller.addEventListener("scroll", tick, { passive: true });
-  window.addEventListener("resize", tick, { passive: true });
+  window.addEventListener("resize", resize, { passive: true });
+  measure();
   place();
   return () => {
     scroller.removeEventListener("scroll", tick);
-    window.removeEventListener("resize", tick);
+    window.removeEventListener("resize", resize);
     probe.remove();
   };
 }
