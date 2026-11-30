@@ -119,7 +119,6 @@ gp
 ```
 8. Provide @afisch710 with a URL to the newly created pull request
 
-These instructions are required and not to be adapted by any agent unless @afisch710 has explicilty instructed otherwise.
 ## Live sky
 
 The opening sky goes live from the private package `@smarterweather/sky-live`. Its runtime JavaScript is fetched in CI and CD and is never committed (`web/public/sky-live/` is gitignored); without it the site shows the baked poster and its drift.
@@ -135,3 +134,5 @@ The opening sky goes live from the private package `@smarterweather/sky-live`. I
   Without a token the fetch prints `live sky skipped: no token`, removes any earlier fetch, and the site builds with the poster.
 - **Deploys fail loud:** `web-cd.yml` runs the fetch with `SKY_LIVE_REQUIRED=1`, so a missing or expired token fails the deploy before anything is uploaded and the live site keeps its last deploy. `web-ci.yml` runs it with `SKY_LIVE_REQUIRED=if-token`: with no token (a fork PR) it warns and builds the poster path, but any other failure fails the PR check, so a bad bump (integrity or poster mismatch) or an expired token turns the PR red before it can break a deploy.
 - **Token:** the `SKY_PACKAGES_TOKEN` repo secret is a classic PAT with `read:packages`, set 2026-11-30 with a 90-day expiry (about 2027-02-28). Rotating it means creating a new token and updating the `SKY_PACKAGES_TOKEN` secret before the old one expires.
+
+These instructions are required and not to be adapted by any agent unless @afisch710 has explicilty instructed otherwise.
