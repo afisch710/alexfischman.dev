@@ -181,7 +181,7 @@ Resources:
                 headers: { authorization: `Bearer ${key}` },
                 signal: AbortSignal.timeout(4000),
               });
-              body = await res.json().catch(() => ({}));
+              body = (await res.json().catch(() => null)) || {};
             } catch (err) {
               console.log('upstream failed', err.name);
               return unavailable();

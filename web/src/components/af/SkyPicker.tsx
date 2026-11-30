@@ -11,6 +11,7 @@ const MESSAGES = {
   "not-found": "No US place matches that.",
   unavailable: "The weather is unavailable right now.",
   location: "Location is off for this site. Try a city or ZIP.",
+  noFix: "Couldn't get your location. Try a city or ZIP.",
   empty: "Type a US city or ZIP.",
 };
 
@@ -98,8 +99,15 @@ export default function SkyPicker() {
     };
   }, [open]);
 
+  // Any change of sky drops a ?sky= from the URL, through the router so its history entry drops it too:
+  // a reload, a share or browser Back never brings the old scene back.
   const show = (next: Scene, src: SkyState["src"], place?: string, notice?: string) => {
     cancel();
+    const url = new URL(window.location.href);
+    if (url.searchParams.has("sky")) {
+      url.searchParams.delete("sky");
+      router.replace(url.pathname + url.search + url.hash, undefined, { shallow: true, scroll: false });
+    }
     setSky(next, src, place, notice);
     setState(getSky());
     setStatus("");
@@ -115,8 +123,9 @@ export default function SkyPicker() {
     setStatus(MESSAGES.waiting);
     try {
       let res = await fetch(`/api/sky?${params}`, { signal: ctrl.signal });
-      // One retry for a busy endpoint (its single instance throttled, or its hourly budget spent).
-      if (res.status === 429 || res.status === 503) {
+      // One retry when the function is throttled (a 429: it runs one instance at a time). A 503 is the endpoint's own
+      // answer (no key, its budget spent, the platform down) and is never retried.
+      if (res.status === 429) {
         await new Promise((r) => setTimeout(r, 600));
         if (!current()) return;
         res = await fetch(`/api/sky?${params}`, { signal: ctrl.signal });
@@ -144,8 +153,8 @@ export default function SkyPicker() {
       (pos) => {
         if (token === attempt.current) lookUp(`lat=${pos.coords.latitude.toFixed(1)}&lon=${pos.coords.longitude.toFixed(1)}`);
       },
-      () => {
-        if (token === attempt.current) setStatus(MESSAGES.location);
+      (err) => {
+        if (token === attempt.current) setStatus(err.code === err.PERMISSION_DENIED ? MESSAGES.location : MESSAGES.noFix);
       },
       { maximumAge: 600000, timeout: 8000 },
     );
@@ -161,12 +170,6 @@ export default function SkyPicker() {
 
   const back = () => {
     const today = document.documentElement.getAttribute("data-scene-today");
-    const url = new URL(window.location.href);
-    if (url.searchParams.has("sky")) {
-      // Through the router, so its history entry drops ?sky= too and browser Back does not bring it back.
-      url.searchParams.delete("sky");
-      router.replace(url.pathname + url.search + url.hash, undefined, { shallow: true, scroll: false });
-    }
     show((SCENES as readonly string[]).includes(today ?? "") ? (today as Scene) : "cirrus", "today");
   };
 

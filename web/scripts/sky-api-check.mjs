@@ -223,6 +223,8 @@ const unavailable = (name, res) => check(name, () => {
 });
 next = problem(404, 'some-other-type');
 unavailable('answer: other 404', await call({ q: 'somewhere' }));
+next = () => new Response('null', { status: 200, headers: { 'content-type': 'application/json' } });
+unavailable('answer: JSON null body', await call({ q: 'somewhere' }));
 next = problem(500, 'internal');
 unavailable('answer: 500', await call({ q: 'somewhere' }));
 next = weather(c('haze', 9.9, null, 0, 'none', null, null, null));

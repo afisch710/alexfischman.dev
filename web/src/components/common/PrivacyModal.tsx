@@ -40,7 +40,7 @@ export default function PrivacyModal() {
         <li>Precise location</li>
         <li>Anything that identifies you personally</li>
       </ul>
-      <p className="af-note">Asking for your location&apos;s sky on the home page sends your position, rounded to a tenth of a degree, or the place you type, to Smarter Weather to look up the weather; nothing is stored.</p>
+      <p className="af-note">Asking for your location&apos;s sky on the home page sends your position, rounded to a tenth of a degree, or the place you type, to Smarter Weather to look up the weather, and this site keeps no record of it.</p>
       {analyticsEnabled !== null && (
         <p className="af-note">Analytics are {analyticsEnabled ? 'on' : 'off'}.</p>
       )}
