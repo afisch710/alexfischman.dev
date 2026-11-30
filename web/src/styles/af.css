@@ -42,7 +42,7 @@
 .af-lnk { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .af-lnk:hover { text-decoration-thickness: 2px; }
 
-/* ---- now: the sunrise dot and its word. The one use of sunrise outside a chart ---- */
+/* ---- now: the teal dot and its word. The one use of the accent outside a chart ---- */
 .af-now { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-sans); font-size: 13px; font-weight: 500; letter-spacing: 0; line-height: 1.55; color: var(--accent-text); white-space: nowrap; }
 .af-now::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: var(--radius-pill); background: var(--accent); }
 

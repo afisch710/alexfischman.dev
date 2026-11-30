@@ -23,7 +23,7 @@ export function Entry({
   );
 }
 
-// The sunrise dot with its word: "Now" or "New".
+// The accent dot with its word: "Now" or "New".
 export function Now({ children }: { children: string }) {
   return <span className="af-now">{children}</span>;
 }
