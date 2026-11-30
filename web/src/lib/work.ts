@@ -7,14 +7,14 @@ export interface WorkGroup {
   items: Experience[];
 }
 
-// The Work page's groups, newest first: by organization, and within Microsoft by product.
+// The Work page's groups: by organization, newest first, and within Microsoft by product; side projects last.
 const groups: { id: string; org: string; title: string; match: (e: Experience) => boolean }[] = [
   { id: 'smarter-weather', org: 'Smarter Weather', title: 'Smarter Weather', match: (e) => e.company.replace(/\s/g, '') === 'SmarterWeather' },
-  { id: 'projects', org: 'Personal', title: 'Side projects', match: (e) => e.company === 'Personal' },
   { id: 'phone-link-for-iphone', org: 'Microsoft', title: 'Phone Link for iPhone', match: (e) => e.team === 'Phone Link iOS' },
   { id: 'phone-link', org: 'Microsoft', title: 'Phone Link', match: (e) => e.team === 'Phone Link' },
   { id: 'windows', org: 'Microsoft', title: 'Windows', match: (e) => e.team === 'Windows' },
   { id: 'windows-phone', org: 'Microsoft', title: 'Windows Phone', match: (e) => e.team === 'Windows Phone' },
+  { id: 'projects', org: 'Personal', title: 'Side projects', match: (e) => e.company === 'Personal' },
 ];
 
 export function groupWork(experiences: Experience[]): WorkGroup[] {
