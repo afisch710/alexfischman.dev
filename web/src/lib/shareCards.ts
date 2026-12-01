@@ -23,7 +23,7 @@ const AUTHOR = 'Alex Fischman';
 // The site's own pages. A page with no card of its own (home, 404, a draft post) shares the home card.
 // Copy confirmed by the founder.
 export const SITE_CARDS = {
-  home: { key: 'home', title: "I'm building\nSmarter Weather.", meta: ['Alex Fischman, founder'] },
+  home: { key: 'home', title: "Building\nSmarter Weather.", meta: ['Alex Fischman, founder'] },
   about: { key: 'about', section: 'About', title: 'Alex Fischman', meta: ['Founder of Smarter Weather'] },
   writing: { key: 'writing', section: 'Writing', title: 'Writing', meta: [AUTHOR, 'building a company with AI agents'] },
   work: { key: 'work', section: 'Work', title: 'Work', meta: [AUTHOR, 'Smarter Weather and ten years at Microsoft'] },
