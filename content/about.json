@@ -9,7 +9,7 @@
             "paragraphs": [
                 "I'm the founder of Smarter Weather. Weather affects every person and organization, but a forecast still leaves the hardest part to you: deciding what to do about it. Smarter Weather's mission is to close that gap with proactive, personalized and trusted guidance that tells you what the weather means for you, before you have to ask.",
                 "I founded the company in 2024 and have built it full-time since June 2025. In that time it has grown into a free weather app on the web, with native iPhone and Android apps in beta; an AI weather agent, now in research preview, that learns how an operation works and advises and acts before the weather arrives; and a developer platform that other AI agents can discover, pay for and call on their own. I design and engineer all of it, from the data pipeline and the live maps to the agent and the systems that grade its forecasts and advice in the open.",
-                "Smarter Weather is also my bet on how companies will be built next. AI coding agents do much of its implementation, inside a system I built to check their work before it merges, and I'm taking the same approach from shipping software to running the company. I write about what I learn here.",
+                "Smarter Weather is also my bet on how companies will be built next. AI coding agents write its code, inside a system I built to check their work before it merges, and I'm taking the same approach from shipping software to running the company. I write about what I learn here.",
                 "Before Smarter Weather I spent ten years at Microsoft, from 2015 to February 2025, on Windows Phone, Windows and Phone Link, the app that connects a phone to a Windows PC. The work I'm proudest of is Phone Link for iPhone, which I pioneered. Apple tightly limits what other companies can do with an iPhone, so we used the same Bluetooth standards a car uses. I built the prototypes that won its approval, then led the feature crews behind its core pieces. It reached every Windows 11 customer in 2023 and brings iMessage, calls and notifications from the iPhone to millions of Windows users. The work earned me a Microsoft award for outstanding achievement.",
                 "I studied electrical engineering at the University of Iowa, with a focus on software and a minor in math, and joined Microsoft in 2015 after an internship there the year before."
             ]
@@ -41,7 +41,7 @@
                 },
                 {
                     "title": "Engineering with AI agents",
-                    "line": "The contract, checks and release path that let coding agents do much of the implementation safely.",
+                    "line": "The contract, checks and release path that let coding agents do the implementation safely.",
                     "href": "/experience/agent-native-engineering/"
                 }
             ],
