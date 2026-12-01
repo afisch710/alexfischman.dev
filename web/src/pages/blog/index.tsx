@@ -4,7 +4,7 @@ import type { Post } from '../../types/blog';
 import postsData from '../../data/posts.json';
 import CustomHead from '@/components/common/Head';
 import { SITE_CARDS } from '@/lib/shareCards';
-import PageLayout from '@/components/layout/PageLayout';
+import type { Layout } from '@/components/layout/PageLayout';
 import { PostEntry, Stream } from '@/components/af/Entry';
 
 export default function BlogIndex({ posts }: { posts: Post[] }) {
@@ -17,14 +17,14 @@ export default function BlogIndex({ posts }: { posts: Post[] }) {
                 ogUrl="https://www.alexfischman.dev/blog"
                 keywords="Alex Fischman, blog, writing, software engineering, agents, Smarter Weather, web development"
             />
-            <PageLayout current="writing" hero={<h1 className="af-title">Writing</h1>}>
-                <Stream>
-                    {posts.map((post, i) => <PostEntry key={post.slug} post={post} isNew={i === 0} />)}
-                </Stream>
-            </PageLayout>
+            <Stream>
+                {posts.map((post, i) => <PostEntry key={post.slug} post={post} isNew={i === 0} />)}
+            </Stream>
         </>
     );
 }
+
+BlogIndex.layout = (): Layout => ({ current: 'writing', hero: <h1 className="af-title">Writing</h1> });
 
 export const getStaticProps: GetStaticProps<{ posts: Post[] }> = async () => {
     const posts: Post[] = postsData;

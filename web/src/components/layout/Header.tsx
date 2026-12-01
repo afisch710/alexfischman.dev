@@ -79,6 +79,8 @@ export default function Header({ current, title }: { current?: Section; title?: 
         {links.map((l) => (
           <Link key={l.href} href={l.href} aria-current={current === l.section ? "page" : undefined}>
             {l.label}
+            {/* the current page's underline: one element, so a page transition can slide it to the next item */}
+            {current === l.section && <span className="af-nav-bar" aria-hidden="true" />}
           </Link>
         ))}
       </nav>
