@@ -38,7 +38,7 @@ The growth came in three steps, and each one lines up with a change in how I wor
 - <span class="af-step">2</span>**Summer 2026: I got out of the way.** I realized I'd become the bottleneck in my own dev loop, so I started working on the process instead of the code. First I ran several PRs at once: about four open at any moment by July, up from fewer than one in April. Then in August Fable joined Opus, and I wrote /ship to take myself off the critical path (more on it below). July was 558 and August 680.
 - <span class="af-step">3</span>**Late September 2026: Claude Code.** I moved to Claude Code, with Opus 5.5 leading and Fable working as its subagents. September, the month I switched, dipped to 576. October was 837 and November 881. The busiest week, starting November 9, merged 280.
 
-Between steps, output stayed flat: from January through June I merged between 203 and 335 a month. And each step moved a different number. The first was how fast a PR got written. The second was how many ran at once. The third was size: from July and August to this fall the count rose only 1.4×, but the median PR went from 314 lines in August to 796 in October.
+Between steps, output stayed flat: from January through June I merged between 203 and 335 a month. And each step moved a different number. The first was pace: more PRs, on more days. The second was how many ran at once. The third was size: from July and August to this fall the count rose only 1.4×, but the median PR went from 314 lines in August to 796 in October.
 
 ## Bigger pieces of work
 
@@ -108,7 +108,7 @@ None of this is free. Here's what went the wrong way.
 
 An average working day in November: about 170 prompts typed, about 30 plans read and approved, a dozen PRs open, and 33 merged. That's the job now. I spend my days deciding what to build, describing it precisely, and judging what comes back. Most of the typing is someone else's.
 
-In July 2025 [I wrote here](/blog/2025-07-02-how-i-built-my-personal-website/) that vibe coding is "a dangerous trap" and that "understanding your code and your product remains imperative." I still believe that. But I don't read the code anymore. At more than 30 PRs on a working day, reading every diff would be micromanaging, and it would put me right back in the critical path. I read every plan before anything gets built, and the system checks the code against it: tests on almost every change, two review rounds, then CI. I still understand the code and the product. I get there through the plans and the design. I don't have a clean number for bugs that got through, so this is a process, not proof.
+In July 2025 [I wrote here](/blog/2025-07-02-how-i-built-my-personal-website/) that vibe coding is "a dangerous trap" and that "understanding your code and your product remains imperative." I still believe that. But I don't read the code anymore. At more than 30 PRs on a working day, reading every diff would be micromanaging, and it would put me right back in the critical path. Nothing gets built until I've approved what's being built, and the system checks the code against that plan: tests on almost every change, two review rounds, then CI. I still understand the code and the product. I get there through the plans and the design. I don't have a clean number for bugs that got through, so this is a process, not proof.
 
 <blockquote class="af-pull"><p>Redirecting a design before the build costs me a sentence. After the build it costs a rewrite.</p></blockquote>
 
