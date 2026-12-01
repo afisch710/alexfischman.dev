@@ -55,9 +55,13 @@ const origin = `http://127.0.0.1:${server.address().port}`;
 
 const frames = fs.mkdtempSync(path.join(os.tmpdir(), 'share-sky-'));
 const errors = [];
-const browser = await chromium.launch({ channel: 'chrome', headless: true });
 const started = Date.now();
+let browser;
+let failure;
 try {
+  browser = await chromium.launch({ channel: 'chrome', headless: true }).catch((err) => {
+    throw new Error(`Google Chrome is not available (${err.message.split('\n')[0]})`);
+  });
   const context = await browser.newContext({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1, reducedMotion: 'no-preference' });
   const tab = await context.newPage();
   tab.on('console', (msg) => { if (msg.type() === 'error') errors.push(`console: ${msg.text()}`); });
@@ -90,13 +94,15 @@ try {
   }
   check();
 } catch (err) {
-  await browser.close();
+  failure = err.message;
+} finally {
+  await browser?.close();
   server.close();
-  fs.rmSync(frames, { recursive: true, force: true });
-  fail(err.message);
 }
-await browser.close();
-server.close();
+if (failure) {
+  fs.rmSync(frames, { recursive: true, force: true });
+  fail(failure);
+}
 console.log(`render-share-sky: captured ${LOOP + FADE} frames in ${((Date.now() - started) / 1000).toFixed(1)} s`);
 
 // The loop starts on a clean frame (FADE) and its last FADE frames crossfade the capture's tail into its head,

@@ -40,7 +40,7 @@ jobs:
         path: |
           web/public/og
           web/.share-cards.json
-        key: share-cards-${{ hashFiles('content/**', 'web/scripts/share-card/**', 'web/scripts/generate-share-cards.ts', 'web/scripts/generate-posts.ts', 'web/scripts/generate-experience.ts', 'web/src/lib/site.ts', 'web/src/lib/work.ts', 'web/src/lib/readingTime.ts', 'web/public/af-navy.svg', 'web/yarn.lock') }}
+        key: share-cards-${{ hashFiles('content/**', 'web/scripts/share-card/**', 'web/scripts/generate-share-cards.ts', 'web/scripts/generate-posts.ts', 'web/scripts/generate-experience.ts', 'web/src/lib/shareCards.ts', 'web/src/lib/site.ts', 'web/src/lib/work.ts', 'web/src/lib/readingTime.ts', 'web/public/af-navy.svg', 'web/yarn.lock') }}
         restore-keys: share-cards-
 
     - name: Install ffmpeg

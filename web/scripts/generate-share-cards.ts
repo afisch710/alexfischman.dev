@@ -1,36 +1,20 @@
 // Share cards: for every page, a looping MP4 (og:video) and a JPEG (og:image) of the page's title over the sky loop.
 // Runs at prebuild. A card is regenerated only when its key (its text and every input that draws it) changes.
 // The text layer is drawn in system Chrome from share-card/card.html; ffmpeg composites it over share-card/sky-cirrus.mp4.
-// Outputs go to public/og/ and keys to .share-cards.json, both gitignored.
-// Without Chrome or ffmpeg it skips (exit 0), or fails when SHARE_CARDS_REQUIRED=1 (CI and CD).
+// The cards' text comes from src/lib/shareCards.ts, which Head.tsx also reads.
+// Outputs go to public/og/ and keys to .share-cards.json, both gitignored; work files go to .share-cards-tmp/ (same
+// filesystem as public/og/, outside public/ so the export never ships them), removed when the run ends.
+// Exit codes: when cards are stale and ffmpeg or Chrome is missing, it prints "share cards skipped" and exits 0, or 1
+// when SHARE_CARDS_REQUIRED=1 (CI and CD). Any other failure (an ffmpeg error, the font not loading, a card over its
+// byte budget) exits 1 whatever the flag.
 import { createHash } from 'crypto';
 import { spawnSync } from 'child_process';
 import fs from 'fs';
-import os from 'os';
 import path from 'path';
 import { chromium, type Browser } from 'playwright-core';
-import { fullDate } from '../src/lib/site';
-import { calculateReadingTime, formatReadingTime } from '../src/lib/readingTime';
-import { groupOf } from '../src/lib/work';
+import { SITE_CARDS, entryCard, postCard, type ShareCard as Card } from '../src/lib/shareCards';
 import type { Post } from '../src/types/blog';
 import type { Experience } from '../src/types/experience';
-
-interface Card {
-  key: string;
-  section?: string;
-  title: string;
-  meta: string[];
-}
-
-const AUTHOR = 'Alex Fischman';
-
-// The site's own pages. A page with no card of its own (home, 404) shares "home". Copy confirmed by the founder.
-const SITE_CARDS: Card[] = [
-  { key: 'home', title: "I'm building\nSmarter Weather.", meta: ['Alex Fischman, founder'] },
-  { key: 'about', section: 'About', title: 'Alex Fischman', meta: ['Founder of Smarter Weather'] },
-  { key: 'writing', section: 'Writing', title: 'Writing', meta: [AUTHOR, 'building a company with AI agents'] },
-  { key: 'work', section: 'Work', title: 'Work', meta: [AUTHOR, 'Smarter Weather and ten years at Microsoft'] },
-];
 
 const MAX_MP4 = 1_000_000;
 const MAX_JPG = 300_000;
@@ -39,6 +23,7 @@ const web = path.join(__dirname, '..');
 const dir = path.join(web, 'scripts', 'share-card');
 const outDir = path.join(web, 'public', 'og');
 const stateFile = path.join(web, '.share-cards.json');
+const tmpDir = path.join(web, '.share-cards-tmp');
 const sky = path.join(dir, 'sky-cirrus.mp4');
 const template = path.join(dir, 'card.html');
 const font = path.join(web, 'node_modules', '@fontsource-variable', 'inter', 'files', 'inter-latin-opsz-normal.woff2');
@@ -69,29 +54,12 @@ function readJson<T>(file: string, fallback: T): T {
 function cards(): Card[] {
   const posts = readJson<Post[]>(path.join(web, 'src', 'data', 'posts.json'), []);
   const entries = readJson<Experience[]>(path.join(web, 'src', 'data', 'experience.json'), []);
-  const out = [...SITE_CARDS];
-  // A post or entry with its own image keeps it and gets no card.
-  for (const post of posts) {
-    if (post.draft || post.ogImage) continue;
-    out.push({
-      key: `blog/${post.slug}`,
-      section: 'Writing',
-      title: post.title,
-      meta: [AUTHOR, fullDate(post.date), formatReadingTime(calculateReadingTime(post.body))],
-    });
-  }
-  for (const entry of entries) {
-    if (entry.ogImage) continue;
-    const group = groupOf(entry);
-    const org = group?.org ?? entry.company;
-    out.push({
-      key: `experience/${entry.slug}`,
-      section: 'Work',
-      title: entry.title,
-      meta: group && group.title !== group.org ? [AUTHOR, org, group.title] : [AUTHOR, org],
-    });
-  }
-  return out;
+  // A draft has no card; a post or entry with its own image keeps it and gets no card.
+  return [
+    ...Object.values(SITE_CARDS),
+    ...posts.filter((p) => !p.draft && !p.ogImage).map(postCard),
+    ...entries.filter((e) => !e.ogImage).map(entryCard),
+  ];
 }
 
 function sha256(...parts: (string | Buffer)[]): string {
@@ -172,7 +140,9 @@ async function main(): Promise<number> {
     return skip(`Google Chrome is not available (${String((e as Error).message).split('\n')[0]})`);
   }
 
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'share-cards-'));
+  const tmp = tmpDir;
+  fs.rmSync(tmp, { recursive: true, force: true });
+  fs.mkdirSync(tmp, { recursive: true });
   const errors: string[] = [];
   let generated = 0;
   try {

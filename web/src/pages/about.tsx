@@ -2,6 +2,7 @@ import React from 'react';
 import Image from 'next/image';
 import aboutData from '@/data/about.json';
 import CustomHead from '@/components/common/Head';
+import { SITE_CARDS } from '@/lib/shareCards';
 import PageLayout from '@/components/layout/PageLayout';
 import { Section, Stream } from '@/components/af/Entry';
 import GithubProfile from '@/components/github/GithubProfile';
@@ -15,7 +16,7 @@ export default function About() {
             <CustomHead
                 title={aboutData.title}
                 description={aboutData.description}
-                card="about"
+                card={SITE_CARDS.about}
                 ogUrl="https://www.alexfischman.dev/about"
                 keywords="Alex Fischman, about, founder, Smarter Weather, software engineer, Microsoft, Phone Link for iPhone, University of Iowa"
             />

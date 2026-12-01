@@ -55,3 +55,4 @@ web/public/sky-live/
 # Share cards, generated at prebuild (web/scripts/generate-share-cards.ts); never committed
 web/public/og/
 web/.share-cards.json
+web/.share-cards-tmp/

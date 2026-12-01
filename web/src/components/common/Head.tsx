@@ -1,21 +1,22 @@
 import Head from 'next/head';
 import React from 'react';
+import { SITE_CARDS, shareCardAlt, shareCardImage, shareCardVideo, type ShareCard } from '@/lib/shareCards';
 
 const SITE = 'https://www.alexfischman.dev';
 // Rollback switch: false drops the five og:video tags and leaves every card's still image.
 const SHARE_CARD_VIDEO = true;
 
-// A page's share card (scripts/generate-share-cards.ts): "home", "about", "writing", "work", "blog/<slug>" or
-// "experience/<slug>". Each is a 1200x630 JPEG and a looping MP4 under /og/.
-export function shareCardImage(card: string): string {
-    return `/og/${card}.jpg`;
+// A site path ("/x.png") on the site's origin; an absolute URL as is.
+export function absoluteUrl(url: string): string {
+    return /^https?:\/\//.test(url) ? url : `${SITE}${url}`;
 }
 
 interface HeadProps {
     title: string;
     description: string;
-    // The page's share card; pages without one (home, 404) use "home". Ignored when ogImage is set.
-    card?: string;
+    // The page's share card (lib/shareCards.ts, drawn by scripts/generate-share-cards.ts): a 1200x630 JPEG and a
+    // looping MP4 under /og/. Pages without one (home, 404, drafts) use the home card. Ignored when ogImage is set.
+    card?: ShareCard;
     // The page's own image, which wins over its card and has no video.
     ogImage?: string | null;
     ogUrl?: string;
@@ -37,10 +38,10 @@ export default function CustomHead({
     author = 'Alex Fischman',
 }: HeadProps) {
     const fullCanonical = canonical ? `${SITE}${canonical}` : ogUrl;
-    const key = card ?? 'home';
-    const image = `${SITE}${ogImage || shareCardImage(key)}`;
-    const imageAlt = `${title}, over a sky of drifting cirrus clouds`;
-    const video = `${SITE}/og/${key}.mp4`;
+    const shown = card ?? SITE_CARDS.home;
+    const image = absoluteUrl(ogImage || shareCardImage(shown.key));
+    const imageAlt = shareCardAlt(shown);
+    const video = absoluteUrl(shareCardVideo(shown.key));
     
     return (
         <Head>
