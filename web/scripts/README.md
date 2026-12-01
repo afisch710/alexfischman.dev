@@ -131,11 +131,12 @@ plays). They are built at prebuild, in CI and CD too, and are never committed.
   font, the mark, the sky loop, the generator). Keys live in `web/.share-cards.json`. A card whose key matches is
   skipped, cards for pages that are gone are removed, and when nothing changed Chrome and ffmpeg never start.
 - **Needs** Google Chrome and ffmpeg (`brew install ffmpeg`), but only when a card is out of date. If either is
-  missing then, it prints `share cards skipped: <reason>` and exits 0, so the build goes on; the pages still name
-  their cards, so the previews are missing until a run with both. CI and CD set `SHARE_CARDS_REQUIRED=1`, which makes
-  that skip exit 1 and fail the check or deploy.
-- **Failures** always exit 1, with or without the flag: an ffmpeg error, the font not loading in the text layer, or a
-  card over its budget (each MP4 at most 1,000,000 bytes, each JPEG at most 300,000).
+  missing then, it prints `share cards skipped: <reason>` and exits 0, so the build goes on: an out-of-date card keeps
+  its previous files (with the old text), and a new page's card is missing, though the page still names it, until a
+  run with both. CI and CD set `SHARE_CARDS_REQUIRED=1`, which makes that skip exit 1 and fail the check or deploy.
+- **Failures** always exit 1, with or without the flag: `src/data/posts.json` or `experience.json` unreadable, an
+  ffmpeg error, the font not loading in the text layer, or a card over its budget (each MP4 at most 1,000,000 bytes,
+  each JPEG at most 300,000).
 - **Work files** go to `web/.share-cards-tmp/` (gitignored, outside `public/` so the site never ships them) and are
   removed when the run ends.
 - **Copy.** Every card's text is in `src/lib/shareCards.ts`: the home, About, Writing and Work cards are
@@ -144,7 +145,8 @@ plays). They are built at prebuild, in CI and CD too, and are never committed.
   generator and `Head.tsx` (for the image's alt text) read it, so a card always agrees with its page and its alt text.
   The 404 page, draft posts and any page with no card of its own share the home card.
 - **Template.** `share-card/card.html`: the mark, the title (100 px down to 54 px to fit in 3 lines, or 4 at the
-  smallest size), the meta line and the white fade, in the site's Inter. A `\n` in a title is a forced break.
+  smallest size), the meta line and the white fade, in the site's Inter (Latin and Latin Extended). A `\n` in a title
+  is a forced break.
 - **Own image.** A post with `thumbnail: /some-image.png` in its front matter (or a work entry with `ogImage`) keeps
   that image as its preview and gets no card and no video.
 - **Tags.** `components/common/Head.tsx` takes the page's `card` and writes the image, alt and video tags.

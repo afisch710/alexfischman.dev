@@ -26,12 +26,18 @@ const stateFile = path.join(web, '.share-cards.json');
 const tmpDir = path.join(web, '.share-cards-tmp');
 const sky = path.join(dir, 'sky-cirrus.mp4');
 const template = path.join(dir, 'card.html');
-const font = path.join(web, 'node_modules', '@fontsource-variable', 'inter', 'files', 'inter-latin-opsz-normal.woff2');
+// Inter's variable (opsz) files for Latin and Latin Extended, the same font the site loads.
+const fontFiles = path.join(web, 'node_modules', '@fontsource-variable', 'inter', 'files');
+const font = path.join(fontFiles, 'inter-latin-opsz-normal.woff2');
+const fontExt = path.join(fontFiles, 'inter-latin-ext-opsz-normal.woff2');
 const mark = path.join(web, 'public', 'af-navy.svg');
 
 const videoArgs = (text: string, out: string) => [
   '-hide_banner', '-loglevel', 'error', '-y', '-i', sky, '-i', text,
-  '-filter_complex', '[0:v][1:v]overlay=format=auto,format=yuv420p[v]', '-map', '[v]',
+  // The text layer is converted to the sky's BT.709 limited range explicitly, so the video's colors match the still's.
+  '-filter_complex',
+  '[1:v]scale=out_color_matrix=bt709:out_range=tv,format=yuva420p[t];[0:v][t]overlay=format=yuv420,format=yuv420p[v]',
+  '-map', '[v]',
   '-c:v', 'libx264', '-profile:v', 'high', '-preset', 'medium', '-crf', '20', '-r', '30',
   '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv',
   '-movflags', '+faststart', '-an', out,
@@ -43,17 +49,22 @@ const stillArgs = (text: string, out: string) => [
   '-map', '[v]', '-frames:v', '1', '-q:v', '2', out,
 ];
 
-function readJson<T>(file: string, fallback: T): T {
+// The page data the cards are made from. Unreadable data fails the run rather than reading as "no pages", which
+// would remove every post's and entry's card.
+function readData<T>(...parts: string[]): T[] {
+  const file = path.join(web, 'src', 'data', ...parts);
   try {
-    return JSON.parse(fs.readFileSync(file, 'utf8')) as T;
-  } catch {
-    return fallback;
+    const data = JSON.parse(fs.readFileSync(file, 'utf8'));
+    if (!Array.isArray(data)) throw new Error('not a JSON array');
+    return data as T[];
+  } catch (e) {
+    throw new Error(`cannot read ${path.relative(web, file)} (${(e as Error).message}); run the prebuild data scripts first`);
   }
 }
 
 function cards(): Card[] {
-  const posts = readJson<Post[]>(path.join(web, 'src', 'data', 'posts.json'), []);
-  const entries = readJson<Experience[]>(path.join(web, 'src', 'data', 'experience.json'), []);
+  const posts = readData<Post>('posts.json');
+  const entries = readData<Experience>('experience.json');
   // A draft has no card; a post or entry with its own image keeps it and gets no card.
   return [
     ...Object.values(SITE_CARDS),
@@ -98,14 +109,20 @@ async function main(): Promise<number> {
 
   // Every input that draws a card is part of its key.
   const inputs = sha256(
-    fs.readFileSync(template), fs.readFileSync(font), fs.readFileSync(mark), fs.readFileSync(sky),
+    fs.readFileSync(template), fs.readFileSync(font), fs.readFileSync(fontExt), fs.readFileSync(mark), fs.readFileSync(sky),
     fs.readFileSync(__filename), JSON.stringify([videoArgs('TEXT', 'OUT'), stillArgs('TEXT', 'OUT')]),
   );
   const keyOf = (c: Card) => sha256(inputs, JSON.stringify(c));
   const fileOf = (c: Card, ext: string) => path.join(outDir, `${c.key}.${ext}`);
 
   // Remove outputs that belong to no card.
-  const state = readJson<Record<string, string>>(stateFile, {});
+  // A missing or unreadable key file only means every card is checked again.
+  let state: Record<string, string> = {};
+  try {
+    state = JSON.parse(fs.readFileSync(stateFile, 'utf8'));
+  } catch {
+    state = {};
+  }
   const wanted = new Set(all.flatMap((c) => [fileOf(c, 'jpg'), fileOf(c, 'mp4')]));
   const removed = new Set<string>();
   for (const f of filesUnder(outDir)) {
@@ -149,6 +166,7 @@ async function main(): Promise<number> {
     const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
     const html = fs.readFileSync(template, 'utf8')
       .replace('__FONT__', 'data:font/woff2;base64,' + fs.readFileSync(font).toString('base64'))
+      .replace('__FONT_EXT__', 'data:font/woff2;base64,' + fs.readFileSync(fontExt).toString('base64'))
       .replace('__MARK__', 'data:image/svg+xml;base64,' + fs.readFileSync(mark).toString('base64'));
     await page.setContent(html);
     for (const c of stale) {
