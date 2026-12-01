@@ -171,7 +171,10 @@ Every page's link preview is a card: the page's title over the site's own sky. E
   set it on prebuild and build) and is unversioned otherwise. The key has no machine-specific parts, so a card's
   version is the same locally, in CI and in CD.
 - **CI and CD.** Both workflows cache `public/og` and `.share-cards.json`, install ffmpeg only on a cache miss, and
-  run prebuild with `SHARE_CARDS_REQUIRED=1`. The PR check uploads the cards as the `og` artifact (kept 7 days), so
+  run prebuild with `SHARE_CARDS_REQUIRED=1`. ffmpeg is a pinned static build from BtbN/FFmpeg-Builds (`FFMPEG_BUILD`,
+  verified against `FFMPEG_SHA256`) cached under `~/.ffmpeg`, not apt, whose mirrors have taken minutes. To update it,
+  pick a month-end `autobuild-*` release (those are kept), take the asset's line from its `checksums.sha256`, and
+  change both values in both workflows. The PR check uploads the cards as the `og` artifact (kept 7 days), so
   the Linux-rendered cards can be looked at before merge.
 - **After a card changes,** re-scrape the page in LinkedIn's Post Inspector so LinkedIn drops its cached preview.
 
