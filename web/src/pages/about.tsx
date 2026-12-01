@@ -1,14 +1,28 @@
 import React from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import aboutData from '@/data/about.json';
 import CustomHead from '@/components/common/Head';
 import { SITE_CARDS } from '@/lib/shareCards';
 import type { Layout } from '@/components/layout/PageLayout';
-import { Section, Stream } from '@/components/af/Entry';
+import { Entry, Section, Stream } from '@/components/af/Entry';
 import GithubProfile from '@/components/github/GithubProfile';
+import { site } from '@/lib/site';
+
+// A paragraph's [text](href) links: a site path is a client-side Link, anything else a plain anchor.
+function linked(text: string): React.ReactNode[] {
+    const parts = text.split(/\[([^\]]+)\]\(([^)\s]+)\)/);
+    return parts.map((part, i) => {
+        if (i % 3 === 0) return part;
+        if (i % 3 === 2) return null;
+        const href = parts[i + 1];
+        return href.startsWith('/')
+            ? <Link key={i} className="af-lnk" href={href}>{part}</Link>
+            : <a key={i} className="af-lnk" href={href} rel="noopener noreferrer">{part}</a>;
+    });
+}
 
 export default function About() {
-    const sections: { label: string; paragraphs: string[] }[] = aboutData.sections;
     const { email, linkedin, github } = aboutData.contact;
 
     return (
@@ -21,24 +35,34 @@ export default function About() {
                 keywords="Alex Fischman, about, founder, Smarter Weather, software engineer, Microsoft, Phone Link for iPhone, University of Iowa"
             />
             <Stream>
-                {sections.map((s) => (
-                    <Section key={s.label} label={s.label}>
-                        {s.label === 'About' && (
-                            <Image className="af-headshot" src="/headshot.JPG" alt="Alex Fischman" width={112} height={112} priority />
+                <Entry lead when={<Image className="af-headshot" src="/headshot-336.webp" alt="Alex Fischman" width={112} height={112} priority />}>
+                    <div className="af-entry-body">
+                        <p className="af-lead">{aboutData.lead}</p>
+                        <div className="af-actions">
+                            <a className="af-more" href={site.smarterWeather}>smarterweather.com</a>
+                            <a className="af-more" href={`mailto:${email}`}>{email}</a>
+                        </div>
+                    </div>
+                </Entry>
+                {aboutData.sections.map((s) => (
+                    <Section key={s.id} anchor={s.id} label={s.label}>
+                        {s.paragraphs.map((p, i) => <p key={i} className="af-body">{linked(p)}</p>)}
+                        {s.id === 'how-i-build' && <GithubProfile />}
+                        {s.links && (
+                            <div className="af-actions">
+                                {s.links.map((l) => <Link key={l.href} className="af-more" href={l.href}>{l.label}</Link>)}
+                            </div>
                         )}
-                        {s.paragraphs.map((p, i) => <p key={i} className="af-body">{p}</p>)}
                     </Section>
                 ))}
-                <Section label="GitHub" id="github">
-                    <GithubProfile />
-                    <div className="af-actions">
-                        <a className="af-more" href={github} rel="noopener noreferrer">github.com/afisch710</a>
-                    </div>
+                <Section label="Short bio" anchor="short-bio">
+                    <p className="af-body">{aboutData.bio}</p>
                 </Section>
-                <Section label="Contact">
+                <Section label="Contact" anchor="contact">
                     <p className="af-lead">Email is best: <a className="af-lnk" href={`mailto:${email}`}>{email}</a></p>
                     <div className="af-actions">
                         <a className="af-more" href={linkedin} rel="noopener noreferrer">LinkedIn</a>
+                        <a className="af-more" href={github} rel="noopener noreferrer">GitHub</a>
                     </div>
                 </Section>
             </Stream>

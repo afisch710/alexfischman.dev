@@ -1,27 +1,59 @@
 {
   "title": "About | Alex Fischman",
-  "description": "Alex Fischman is the founder of Smarter Weather, which turns the forecast into advice people and organizations can act on. Before that, ten years at Microsoft, where Alex pioneered and led Phone Link for iPhone, bringing iMessage and calls from the iPhone to millions of Windows users.",
+  "description": "Alex Fischman is the founder of Smarter Weather. Before that, ten years at Microsoft, building the prototypes that won approval for Phone Link for iPhone.",
   "headline": "Building Smarter Weather.",
-  "now": "I'm the founder of Smarter Weather, which turns the forecast into advice people and organizations can act on: a free weather app, an AI weather agent in research preview, and a developer platform built for AI agents. Before that I spent ten years at Microsoft, where I pioneered and led Phone Link for iPhone, bringing iMessage and calls from the iPhone to millions of Windows users. I write here about building software, and a company, with AI agents.",
+  "now": "I'm the founder of Smarter Weather, which turns the forecast into advice people and organizations can act on: a free weather app, an AI weather agent in research preview, and a developer platform built for AI agents. Before that I spent ten years at Microsoft, where I built the prototypes that won approval for Phone Link for iPhone, then led its core feature crews. It brings iMessage, calls and notifications from the iPhone to millions of Windows users. I write here about building software, and a company, with AI agents.",
+  "lead": "I'm Alex, the founder of Smarter Weather, which turns the forecast into advice people and organizations can act on. I've worked on it full time since June 2025, by myself, with AI coding agents writing the code. Before that I spent ten years at Microsoft, where I built the prototypes that won approval for Phone Link for iPhone, then led its core feature crews.",
   "sections": [
     {
-      "label": "About",
+      "id": "smarter-weather",
+      "label": "Smarter Weather",
       "paragraphs": [
-        "I'm the founder of Smarter Weather. Weather affects every person and organization, but a forecast still leaves the hardest part to you: deciding what to do about it. Smarter Weather's mission is to close that gap with proactive, personalized and trusted guidance that tells you what the weather means for you, before you have to ask.",
-        "I founded the company in 2024 and have built it full-time since June 2025. In that time it has grown into a free weather app on the web, with native iPhone and Android apps in beta; an AI weather agent, now in research preview, that learns how an operation works and advises and acts before the weather arrives; and a developer platform that other AI agents can discover, pay for and call on their own. I design and engineer all of it, from the data pipeline and the live maps to the agent and the systems that grade its forecasts and advice in the open.",
-        "Smarter Weather is also my bet on how companies will be built next. AI coding agents write its code, inside a system I built to check their work before it merges, and I'm extending it from shipping software to running the company. I write about what I learn here.",
-        "Before Smarter Weather I spent ten years at Microsoft, from 2015 to February 2025, on Windows Phone, Windows and Phone Link, the app that connects a phone to a Windows PC. The work I'm proudest of is Phone Link for iPhone, which I pioneered. Apple tightly limits what other companies can do with an iPhone, so we used the same Bluetooth standards a car uses. I built the prototypes that won its approval, then led the feature crews behind its core pieces. It reached every Windows 11 customer in 2023 and brings iMessage, calls and notifications from the iPhone to millions of Windows users. The work earned me a Microsoft award for outstanding achievement.",
-        "I studied electrical engineering at the University of Iowa, with a focus on software and a minor in math, and joined Microsoft in 2015 after an internship there the year before."
+        "Weather affects every person and organization, but a forecast still leaves the hardest part to you: deciding what to do about it. Smarter Weather's mission is to close that gap with proactive, personalized and trusted guidance that tells you what the weather means for you, before you have to ask.",
+        "I founded the company in 2024, and it has grown into [a free weather app](/experience/app/) on the web, with native iPhone and Android apps in beta; [an AI weather agent](/experience/weather-agent/), now in research preview, that learns how an operation works and advises and acts before the weather arrives; and [a developer platform](/experience/developer-platform/) that other AI agents can discover, pay for and call on their own. I design and engineer all of it, from the data pipeline and the live maps to the agent and the systems that [grade its forecasts and advice in the open](/experience/research/)."
       ]
     },
     {
+      "id": "how-i-build",
+      "label": "How I build",
+      "paragraphs": [
+        "Smarter Weather is also my bet on how companies will be built next. AI coding agents write its code, inside [a system I built](/experience/agent-native-engineering/) to check their work before it merges, and I'm extending it from shipping software to running the company."
+      ],
+      "links": [
+        {
+          "label": "See every day on Home",
+          "href": "/#github-activity"
+        },
+        {
+          "label": "A year of building with Opus",
+          "href": "/blog/2026-12-02-year-in-review/"
+        }
+      ]
+    },
+    {
+      "id": "microsoft",
+      "label": "Microsoft",
+      "paragraphs": [
+        "Before Smarter Weather I spent ten years at Microsoft, from 2015 to February 2025, on Windows Phone, Windows and Phone Link, the app that connects a phone to a Windows PC. The work I'm proudest of is [Phone Link for iPhone](/experience/phone-link-for-iphone/), which I pioneered. Apple tightly limits what other companies can do with an iPhone, so we used the same Bluetooth standards a car uses. I built the prototypes that won its approval, then led the feature crews behind its core pieces. It reached every Windows 11 customer in 2023 and brings iMessage, calls and notifications from the iPhone to millions of Windows users. The work earned me a Microsoft award for outstanding achievement.",
+        "I studied electrical engineering at the University of Iowa, with a focus on software and a minor in math, and joined Microsoft in 2015 after an internship there the year before."
+      ],
+      "links": [
+        {
+          "label": "All Microsoft work",
+          "href": "/experience/#phone-link-for-iphone"
+        }
+      ]
+    },
+    {
+      "id": "outside-work",
       "label": "Outside work",
       "paragraphs": [
         "I grew up just outside of Chicago, where I played sports year-round and spent a lot of time staring at the sky. Athletics taught me how to compete and how to commit to hard work, and those lessons have stuck with me. Sports also gave me a perspective I lean on for confidence and motivation: once you've survived dozens of hundred-yard sprints at the end of every high school football practice, many challenges suddenly seem more achievable.",
-        "I carry that mindset into my own interests, whether that's figuring out how the weather works or launching a new project, and I'm always looking for new ways to stay active. I enjoy the learning along the way as much as where it ends up."
+        "I love the weather and check it every day, and I watch thunderstorms and snowstorms from the window. The problem behind it has me hooked too. It's where math and science meet big data and machine learning, and I'm working out how to put AI to use on it and build a business around it. In 2021 it turned into a side project, a decoder for raw radar data, and that code is where [Smarter Weather's radar](/experience/map-and-sky/) began."
       ]
     }
   ],
+  "bio": "Alex Fischman is the founder of Smarter Weather, which turns the forecast into advice people and organizations can act on. Before that, Alex spent ten years at Microsoft, working on everything from Windows Phone to bringing iMessage to Windows. Alex studied electrical engineering at the University of Iowa.",
   "roles": [
     {
       "when": "2024 to now",

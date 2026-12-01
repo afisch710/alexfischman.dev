@@ -18,7 +18,9 @@ interface AboutData {
   description: string;
   headline: string;
   now: string;
-  sections: { label: string; paragraphs: string[] }[];
+  lead: string;
+  bio: string;
+  sections: { id: string; label: string; paragraphs: string[]; links?: { label: string; href: string }[] }[];
   roles: AboutRole[];
   contact: {
     email: string;
