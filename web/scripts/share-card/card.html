@@ -23,17 +23,18 @@ html, body { margin: 0; background: transparent; }
 }
 /* af.css's .af-rise stops: the page rising over the low sky, so the title sits on light ground */
 .rise {
-  position: absolute; left: 0; right: 0; bottom: 0; height: 330px;
+  position: absolute; left: 0; right: 0; bottom: 0; height: 394px;
   background: linear-gradient(to bottom, transparent 0%, rgb(255 255 255 / .03) 12%, rgb(255 255 255 / .11) 25%,
     rgb(255 255 255 / .26) 40%, rgb(255 255 255 / .5) 56%, rgb(255 255 255 / .74) 71%, rgb(255 255 255 / .91) 85%,
     rgb(255 255 255 / .98) 92%, #fff 97%);
 }
-.card.tall .rise { height: 460px; }
+.card.tall .rise { height: 524px; }
 /* top left; the top right stays empty for the sun */
 .mark { position: absolute; left: 64px; top: 48px; display: flex; align-items: center; gap: 14px; font-size: 26px; font-weight: 500; letter-spacing: -0.012em; white-space: nowrap; }
 .mark img { width: 40px; height: 40px; }
 .mark .sec { font-weight: 400; }
-.copy { position: absolute; left: 64px; bottom: 56px; width: 1072px; display: grid; gap: 20px; }
+/* the bottom 120px stays empty: X lays the page title in a label over the card's bottom left */
+.copy { position: absolute; left: 64px; bottom: 120px; width: 1072px; display: grid; gap: 20px; }
 .title { font-weight: 500; letter-spacing: -0.042em; line-height: 1.04; text-wrap: balance; overflow-wrap: anywhere; white-space: pre-line; }
 .title.clamp { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
 .meta { font-size: 32px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
