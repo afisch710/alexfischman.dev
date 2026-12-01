@@ -1,7 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import Head from '../components/common/Head';
-import PageLayout from '@/components/layout/PageLayout';
+import type { Layout } from '@/components/layout/PageLayout';
 import { Section, Stream } from '@/components/af/Entry';
 
 export default function Custom404() {
@@ -11,7 +11,6 @@ export default function Custom404() {
         title="Page not found | Alex Fischman"
         description="The page you're looking for doesn't exist."
       />
-      <PageLayout hero={<h1 className="af-title">Page not found</h1>}>
         <Stream>
           <Section label="404">
             <p className="af-lead">There is no page at this address. It may have moved, or the link may be mistyped.</p>
@@ -22,7 +21,8 @@ export default function Custom404() {
             </div>
           </Section>
         </Stream>
-      </PageLayout>
     </>
   );
 }
+
+Custom404.layout = (): Layout => ({ hero: <h1 className="af-title">Page not found</h1> });

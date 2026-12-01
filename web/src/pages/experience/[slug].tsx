@@ -6,7 +6,7 @@ import type { Experience } from '../../types/experience';
 import experiencesData from '../../data/experience.json';
 import CustomHead from '@/components/common/Head';
 import BreadcrumbStructuredData from '@/components/common/BreadcrumbStructuredData';
-import PageLayout from '@/components/layout/PageLayout';
+import type { Layout } from '@/components/layout/PageLayout';
 import { Entry, Stream } from '@/components/af/Entry';
 import { groupOf } from '@/lib/work';
 import { entryCard } from '@/lib/shareCards';
@@ -34,19 +34,24 @@ export default function ExperienceSlugPage({ experience, group }: ExperienceSlug
           { name: experience.title, url: `https://www.alexfischman.dev/experience/${experience.slug}` }
         ]}
       />
-      <PageLayout current="work" tall={experience.title.length > 56} headerTitle={experience.title} hero={<h1 className="af-title">{experience.title}</h1>}>
-        <ExperiencePage experience={experience} org={group?.org ?? experience.company} group={group && group.title !== group.org ? group.title : undefined} />
-        <Stream>
-          <Entry when={<span className="af-entry-label">More</span>}>
-            <div className="af-entry-body">
-              <Link className="af-more" href="/experience/">All work</Link>
-            </div>
-          </Entry>
-        </Stream>
-      </PageLayout>
+      <ExperiencePage experience={experience} org={group?.org ?? experience.company} group={group && group.title !== group.org ? group.title : undefined} />
+      <Stream>
+        <Entry when={<span className="af-entry-label">More</span>}>
+          <div className="af-entry-body">
+            <Link className="af-more" href="/experience/">All work</Link>
+          </div>
+        </Entry>
+      </Stream>
     </>
   );
 }
+
+ExperienceSlugPage.layout = ({ experience }: ExperienceSlugPageProps): Layout => ({
+  current: 'work',
+  tall: experience.title.length > 56,
+  headerTitle: experience.title,
+  hero: <h1 className="af-title" data-af-morph={`/experience/${experience.slug}/`}>{experience.title}</h1>,
+});
 
 export const getStaticPaths: GetStaticPaths = async () => {
   const experiences: Experience[] = [...(experiencesData as Experience[])].sort((a, b) => a.priority - b.priority);

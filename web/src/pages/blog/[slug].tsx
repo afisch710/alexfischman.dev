@@ -9,7 +9,7 @@ import { SITE_CARDS, postCard } from '@/lib/shareCards';
 import { shareCardImage } from '@/lib/shareCardUrls';
 import ArticleStructuredData from '@/components/common/ArticleStructuredData';
 import BreadcrumbStructuredData from '@/components/common/BreadcrumbStructuredData';
-import PageLayout from '@/components/layout/PageLayout';
+import type { Layout } from '@/components/layout/PageLayout';
 import { Entry, PostEntry, Stream } from '@/components/af/Entry';
 
 interface BlogPostPageProps {
@@ -50,18 +50,23 @@ export default function BlogPostPage({ post, isNew, older }: BlogPostPageProps) 
         url={`https://www.alexfischman.dev/blog/${post.slug}`}
         keywords={post.tags || []}
       />
-      <PageLayout current="writing" tall={post.title.length > 56} headerTitle={post.title} hero={<h1 className="af-title">{post.title}</h1>}>
-        <BlogPost post={post} isNew={isNew} />
-        <Stream>
-          {older.map((p) => <PostEntry key={p.slug} post={p} />)}
-          <Entry when={<span className="af-entry-label">More</span>}>
-            <div className="af-entry-body"><Link className="af-more" href="/blog/">All writing</Link></div>
-          </Entry>
-        </Stream>
-      </PageLayout>
+      <BlogPost post={post} isNew={isNew} />
+      <Stream>
+        {older.map((p) => <PostEntry key={p.slug} post={p} />)}
+        <Entry when={<span className="af-entry-label">More</span>}>
+          <div className="af-entry-body"><Link className="af-more" href="/blog/">All writing</Link></div>
+        </Entry>
+      </Stream>
     </>
   );
 }
+
+BlogPostPage.layout = ({ post }: BlogPostPageProps): Layout => ({
+  current: 'writing',
+  tall: post.title.length > 56,
+  headerTitle: post.title,
+  hero: <h1 className="af-title" data-af-morph={`/blog/${post.slug}/`}>{post.title}</h1>,
+});
 
 export const getStaticPaths: GetStaticPaths = async () => {
   const posts: Post[] = postsData;
