@@ -15,7 +15,7 @@ export default function About() {
             <CustomHead
                 title={aboutData.title}
                 description={aboutData.description}
-                ogImage={aboutData.ogImage}
+                card="about"
                 ogUrl="https://www.alexfischman.dev/about"
                 keywords="Alex Fischman, about, founder, Smarter Weather, software engineer, Microsoft, Phone Link for iPhone, University of Iowa"
             />

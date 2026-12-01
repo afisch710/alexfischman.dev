@@ -12,7 +12,7 @@ export default function BlogIndex({ posts }: { posts: Post[] }) {
             <CustomHead
                 title="Writing | Alex Fischman"
                 description="Writing by Alex Fischman on building software and the projects along the way."
-                ogImage="/af_dark.png"
+                card="writing"
                 ogUrl="https://www.alexfischman.dev/blog"
                 keywords="Alex Fischman, blog, writing, software engineering, agents, Smarter Weather, web development"
             />

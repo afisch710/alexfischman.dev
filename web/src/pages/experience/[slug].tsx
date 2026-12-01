@@ -21,7 +21,8 @@ export default function ExperienceSlugPage({ experience, group }: ExperienceSlug
       <CustomHead
         title={`${experience.title} | Alex Fischman`}
         description={experience.description}
-        ogImage={experience.ogImage || '/af_dark.png'}
+        card={`experience/${experience.slug}`}
+        ogImage={experience.ogImage}
         ogUrl={`https://www.alexfischman.dev/experience/${experience.slug}`}
         keywords={`Alex Fischman, experience, ${experience.tags?.join(', ')}`}
       />

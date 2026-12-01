@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Share card text</title>
+<!-- The share card's text layer: transparent, 1200x630, drawn over the sky loop by scripts/generate-share-cards.ts.
+     The generator fills the font and mark placeholders with data URLs (Inter, the site's variable font, and
+     public/af-navy.svg), so the page needs no server and no network. -->
+<style>
+@font-face { font-family: Inter; src: url(__FONT__) format("woff2"); font-weight: 100 900; font-display: block; }
+html, body { margin: 0; background: transparent; }
+.card {
+  position: relative; width: 1200px; height: 630px; overflow: hidden;
+  font-family: Inter, sans-serif; font-optical-sizing: auto; color: #05081c; -webkit-font-smoothing: antialiased;
+}
+/* af.css's .af-rise stops: the page rising over the low sky, so the title sits on light ground */
+.rise {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 330px;
+  background: linear-gradient(to bottom, transparent 0%, rgb(255 255 255 / .03) 12%, rgb(255 255 255 / .11) 25%,
+    rgb(255 255 255 / .26) 40%, rgb(255 255 255 / .5) 56%, rgb(255 255 255 / .74) 71%, rgb(255 255 255 / .91) 85%,
+    rgb(255 255 255 / .98) 92%, #fff 97%);
+}
+.card.tall .rise { height: 460px; }
+/* top left; the top right stays empty for the sun */
+.mark { position: absolute; left: 64px; top: 48px; display: flex; align-items: center; gap: 14px; font-size: 26px; font-weight: 500; letter-spacing: -0.012em; white-space: nowrap; }
+.mark img { width: 40px; height: 40px; }
+.mark .sec { font-weight: 400; }
+.copy { position: absolute; left: 64px; bottom: 56px; width: 1072px; display: grid; gap: 20px; }
+.title { font-weight: 500; letter-spacing: -0.042em; line-height: 1.04; text-wrap: balance; overflow-wrap: anywhere; white-space: pre-line; }
+.title.clamp { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
+.meta { font-size: 32px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.meta span { font-weight: 400; color: #475569; }
+</style>
+<div class="card">
+  <div class="rise"></div>
+  <div class="mark"><img src="__MARK__" alt=""><span>alexfischman.dev</span><span class="sec"></span></div>
+  <div class="copy"><div class="title"></div><div class="meta"></div></div>
+</div>
+<script>
+const SIZES = [100, 88, 76, 64, 54];
+// Draws one card. A "\n" in the title is a forced break. The title takes the first size at which it fits in 3 lines;
+// at the last size it may take 4, and is clamped with an ellipsis beyond that.
+window.renderCard = async ({ section, title, meta }) => {
+  await document.fonts.load('500 100px Inter');
+  await document.fonts.load('400 32px Inter');
+  const q = (s) => document.querySelector(s);
+  q('.sec').textContent = section ? '/ ' + section : '';
+  const t = q('.title');
+  t.textContent = title;
+  t.className = 'title';
+  const m = q('.meta');
+  m.textContent = '';
+  meta.forEach((part, i) => {
+    if (i === 0) { m.append(part); return; }
+    const s = document.createElement('span');
+    s.textContent = ' · ' + part;
+    m.append(s);
+  });
+  let size = SIZES[0];
+  let lines = 0;
+  for (size of SIZES) {
+    t.style.fontSize = size + 'px';
+    lines = Math.round(t.getBoundingClientRect().height / (size * 1.04));
+    if (lines <= 3) break;
+  }
+  if (lines > 4) {
+    t.classList.add('clamp');
+    lines = 4;
+  }
+  q('.card').classList.toggle('tall', lines >= 3);
+  await document.fonts.ready;
+  const loaded = [...document.fonts].some((f) => f.family.replace(/"/g, '') === 'Inter' && f.status === 'loaded');
+  return { size, lines, font: loaded && document.fonts.check('500 100px Inter') };
+};
+</script>

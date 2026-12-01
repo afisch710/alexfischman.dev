@@ -33,9 +33,25 @@ jobs:
         SKY_PACKAGES_TOKEN: ${{ secrets.SKY_PACKAGES_TOKEN }}
         SKY_LIVE_REQUIRED: '1'
 
+    - name: Restore Share Cards
+      id: share-cards
+      uses: actions/cache@v4
+      with:
+        path: |
+          web/public/og
+          web/.share-cards.json
+        key: share-cards-${{ hashFiles('content/**', 'web/scripts/share-card/**', 'web/scripts/generate-share-cards.ts', 'web/scripts/generate-posts.ts', 'web/scripts/generate-experience.ts', 'web/src/lib/site.ts', 'web/src/lib/work.ts', 'web/src/lib/readingTime.ts', 'web/public/af-navy.svg', 'web/yarn.lock') }}
+        restore-keys: share-cards-
+
+    - name: Install ffmpeg
+      if: steps.share-cards.outputs.cache-hit != 'true'
+      run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+
     - name: Run Prebuild
       run: yarn prebuild
       working-directory: ./web
+      env:
+        SHARE_CARDS_REQUIRED: '1'
 
     - name: Build Next.js Application
       run: yarn build

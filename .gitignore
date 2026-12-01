@@ -51,3 +51,7 @@ web/public/sitemap.xml
 
 # Live sky runtime, fetched in CI and CD (web/scripts/fetch-sky-live.mjs); never committed
 web/public/sky-live/
+
+# Share cards, generated at prebuild (web/scripts/generate-share-cards.ts); never committed
+web/public/og/
+web/.share-cards.json

@@ -31,7 +31,6 @@ export default function Home({ posts }: { posts: Post[] }) {
             <CustomHead
                 title={site.title}
                 description={site.description}
-                ogImage="/af_dark.png"
                 ogUrl="https://www.alexfischman.dev/"
                 canonical="/"
                 keywords="Alex Fischman, Smarter Weather, founder, software engineer, Microsoft, Phone Link for iPhone, weather technology, agents"

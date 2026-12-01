@@ -7,6 +7,8 @@ This directory contains scripts used to generate data for the website.
 - `generate-posts.ts`: Generates post data from markdown files
 - `generate-experience.ts`: Generates experience data from JSON files
 - `generate-github-profile.ts`: Generates GitHub profile data including contributions and workflow statistics
+- `generate-share-cards.ts`: Generates every page's share card (see [Share cards](#share-cards))
+- `render-share-sky.mjs`: Renders the sky loop behind the share cards (local only)
 
 ## GitHub Profile Generator
 
@@ -114,3 +116,50 @@ The script generates a JSON file at `web/public/github-profile.json` with the fo
 ```
 
 This data is used by the website to display your GitHub activity and workflow statistics. 
+
+## Share cards
+
+Every page's link preview is a card: the page's title over the site's own sky. Each card is a 1200x630 JPEG
+(`og:image`, the one LinkedIn, X, Slack and WhatsApp show) and an 8-second looping MP4 (`og:video`, which Messages
+plays). They are built at prebuild, in CI and CD too, and are never committed.
+
+- **Generator.** `generate-share-cards.ts` runs last in `yarn prebuild` (or on its own: `yarn share-cards`). For each
+  card it draws a transparent text layer in Google Chrome from `share-card/card.html`, then composites it over
+  `share-card/sky-cirrus.mp4` with ffmpeg into `public/og/<card>.mp4` and `.jpg`. It prints
+  `share cards: <g> generated, <c> current, <r> removed, <t> s`.
+- **Only what changed.** Each card has a key: a hash of its text and of everything that draws it (the template, the
+  font, the mark, the sky loop, the generator). Keys live in `web/.share-cards.json`. A card whose key matches is
+  skipped, cards for pages that are gone are removed, and when nothing changed Chrome and ffmpeg never start.
+- **Needs** Google Chrome and ffmpeg (`brew install ffmpeg`). Without either it prints `share cards skipped: <reason>`
+  and the build goes on; the pages still name their cards, so the previews are missing until a run with both.
+  CI and CD set `SHARE_CARDS_REQUIRED=1`, which turns a skip or any failure into a failed check or deploy.
+  Budgets: each MP4 at most 1,000,000 bytes, each JPEG at most 300,000.
+- **Copy.** The home, About, Writing and Work cards are the table at the top of `generate-share-cards.ts`. A post's
+  card is its title, date and reading time; a work entry's is its title, organization and group. Both use the same
+  helpers as the pages (`lib/site.ts`, `lib/readingTime.ts`, `lib/work.ts`), so a card always agrees with its page.
+  The 404 page and any page with no card of its own share the home card.
+- **Template.** `share-card/card.html`: the mark, the title (100 px down to 54 px to fit in 3 lines, or 4 at the
+  smallest size), the meta line and the white fade, in the site's Inter. A `\n` in a title is a forced break.
+- **Own image.** A post with `thumbnail: /some-image.png` in its front matter (or a work entry with `ogImage`) keeps
+  that image as its preview and gets no card and no video.
+- **Tags.** `components/common/Head.tsx` takes the page's `card` and writes the image and video tags.
+  `SHARE_CARD_VIDEO` there turns the video tags off for every page if a platform mishandles them.
+- **CI and CD.** Both workflows cache `public/og` and `.share-cards.json`, install ffmpeg only on a cache miss, and
+  run prebuild with `SHARE_CARDS_REQUIRED=1`. The PR check uploads the cards as the `og` artifact (kept 7 days), so
+  the Linux-rendered cards can be looked at before merge.
+- **After a card changes,** re-scrape the page in LinkedIn's Post Inspector so LinkedIn drops its cached preview.
+
+### Re-rendering the sky loop
+
+`share-card/sky-cirrus.mp4` is a text-free, seamless 8-second loop of the live sky's cirrus scene at 4x speed. It
+is committed, is not deployed, and only needs re-rendering when the sky's look changes. From `web/`:
+
+```bash
+SKY_PACKAGES_TOKEN="$(gh auth token)" node scripts/fetch-sky-live.mjs
+yarn render:share-sky
+```
+
+The script loads `share-card/sky.html` in Google Chrome, steps the sky on a paused clock (so two runs give the same
+file), crossfades the end into the start, and encodes the loop with ffmpeg. It fails over 2,000,000 bytes. Every card
+is regenerated on the next prebuild, since the loop is part of each card's key.
+
