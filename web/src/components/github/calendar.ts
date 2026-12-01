@@ -20,6 +20,11 @@ export interface Day {
   // the dot's diameter as a share of its cell: a pinpoint for no contributions, else a square-root scale of the count,
   // capped at the 95th percentile so the busiest days don't swamp the rest
   size: number;
+  // where the dot starts before the dot field gathers it (px from its place, the same on every visit), and its share of
+  // the gather's random lag; the page's own dots start there too, so the canvas takes over without a jump
+  cloudX: number;
+  cloudY: number;
+  lag: number;
 }
 
 export interface Month {
@@ -73,6 +78,16 @@ export function monthName(key: string, long = false): string {
 
 export const yearOf = (date: string) => parts(date)[0];
 
+// a small seeded generator, so the cloud is the same on every visit and in the build and the browser
+function mulberry(seed: number) {
+  return () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
 // The value at quantile q of sorted values (nearest rank)
 const quantile = (sorted: number[], q: number) => sorted[Math.max(0, Math.ceil(q * sorted.length) - 1)];
 
@@ -84,9 +99,15 @@ export function readCalendar({ start, counts }: CalendarData): Calendar {
   const cap = quantile(active, 0.95) ?? 1;
   const size = (c: number) => (c <= 0 ? 0.2 : Math.round((0.36 + 0.6 * Math.sqrt(Math.min(c, cap) / cap)) * 1000) / 1000);
 
+  const rand = mulberry(898);
+  const tenth = (v: number) => Math.round(v * 10) / 10;
   const days: Day[] = counts.map((count, i) => {
     const date = addDays(start, i);
-    return { i, date, dow: (offset + i) % 7, week: Math.floor((offset + i) / 7), month: date.slice(0, 7), count, level: level(count), size: size(count) };
+    const a = rand() * Math.PI * 2, d = 10 + rand() * 30, lag = Math.round(rand() * 1000) / 1000;
+    return {
+      i, date, dow: (offset + i) % 7, week: Math.floor((offset + i) / 7), month: date.slice(0, 7), count, level: level(count), size: size(count),
+      cloudX: tenth(Math.cos(a) * d), cloudY: tenth(Math.sin(a) * d * 0.7), lag,
+    };
   });
 
   const months: Month[] = [];

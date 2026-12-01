@@ -625,8 +625,10 @@ a.af-entry-body:hover::after { transform: translateX(3px) rotate(45deg); }
    sized by its count (--s, a share of the cell) and shaded by which quarter of the active days it falls in. One hue per
    theme, light to dark: by day a sky blue sampled from the day sky (OKLCH hue 248), by night the site's indigo (step 1
    is --ramp-1 and step 3 is --dawn); each set of four steps is checked as an ordinal ramp against its page.
-   The dots here are what shows without JavaScript and in print; with it, a canvas (dotField.ts) draws them over the grid
-   and af-gh-live hides these once it has. Under a 600px column it shows the last 26 weeks (af-gh-old drops out) ---- */
+   The dots here are what shows without JavaScript, in print and under reduced motion. With JavaScript (af-js, set before
+   first paint) they start in their cloud (--cx, --cy: the same seeded offsets the canvas uses), a canvas (dotField.ts)
+   draws them over the grid there and gathers them, and af-gh-live hides these once it has drawn. The readout line above
+   the dots names the day or month in hand at a fixed height. Under a 600px column it shows the last 26 weeks ---- */
 .af-gh {
   --af-gh-0: var(--hairline); --af-gh-1: #87b8e7; --af-gh-2: #5999d4; --af-gh-3: #2e7abb; --af-gh-4: #0b5d98; --af-gh-glow: #7fb6ea;
   --af-gh-cols: 28px repeat(var(--weeks), minmax(0, 1fr));
@@ -659,9 +661,20 @@ a.af-entry-body:hover::after { transform: translateX(3px) rotate(45deg); }
 /* the active day, while the grid draws its own dots (no JavaScript yet, or reduced motion): a ring around the dot */
 .af-gh-on::after { box-shadow: 0 0 0 2px var(--page), 0 0 0 3.5px var(--ink); }
 .af-gh-live .af-gh-d::after { visibility: hidden; }
-.af-gh-tip { z-index: 2; min-width: 0; max-width: none; white-space: nowrap; }
-.af-gh-tip b { font-weight: 500; color: var(--ink); }
-.af-gh-tip i { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--f, var(--af-gh-0)); vertical-align: 0; }
+@media screen and (prefers-reduced-motion: no-preference) {
+  html.af-js .af-gh-plot:not(.af-gh-rest) .af-gh-d::after {
+    opacity: 0.45; transform: translate(-50%, -50%) translate(var(--cx, 0px), var(--cy, 0px)) scale(0.75);
+  }
+  .af-gh-rest .af-gh-d::after { transition: transform 0.6s var(--ease-out), opacity 0.6s var(--ease-out); }
+  .af-gh-read-in { animation: af-gh-read 0.1s ease-out; }
+}
+@keyframes af-gh-read { from { opacity: 0.35; } }
+.af-gh-read {
+  height: 20px; margin: calc(8px - var(--head)) 0 0; overflow: hidden; font-size: 14px; line-height: 20px; color: var(--muted);
+  font-variant-numeric: tabular-nums; white-space: nowrap; text-overflow: ellipsis;
+}
+.af-gh-read b { font-weight: 500; color: var(--ink); }
+.af-gh-read i { display: inline-block; width: 8px; height: 8px; margin-right: 7px; border-radius: 50%; background: var(--f, var(--af-gh-0)); vertical-align: 0; }
 .af-gh-legend { gap: 4px 14px; font-size: 13px; }
 .af-gh-legend i { border-radius: 50%; background: var(--f, var(--af-gh-0)); }
 .af-gh-legend li:nth-child(1) i { width: 3px; height: 3px; margin-inline: 3.5px; }
@@ -679,7 +692,7 @@ a.af-entry-body:hover::after { transform: translateX(3px) rotate(45deg); }
   .af-gh-half { display: inline; }
 }
 @media print {
-  .af-gh-canvas, .af-gh-tip { display: none; }
+  .af-gh-canvas, .af-gh-read { display: none; }
   .af-gh-live .af-gh-d::after { visibility: visible; }
   .af-gh-d::after, .af-gh-legend i { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }

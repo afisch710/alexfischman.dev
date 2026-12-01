@@ -1,9 +1,10 @@
 // The calendar's dot field: each day a dot on a canvas laid over the calendar's grid, at its cell's centre. Dots sit on
-// damped springs. They gather from a loose cloud the first time the field is at least 60% in view (oldest week first,
-// then one ripple out from today), lean toward a mouse within MAGNET px, and lift for the active day (hover, tap or
-// keyboard). The canvas draws only while something moves and stops when everything settles or the field is off screen.
-// The grid under it keeps the semantics, the hit targets and the no-JavaScript dots (af.css); `onLive` fires once the
-// canvas has drawn, so the page can hide those dots without a frame where neither shows.
+// damped springs. They start in a loose cloud, where the page's own dots already wait (af.css, from first paint, with
+// the same offsets), and gather the first time the field is at least 60% in view (oldest week first, then one ripple out
+// from today); they lean toward a mouse within MAGNET px and lift for the active day (hover, tap or keyboard). The canvas
+// draws only while something moves and stops when everything settles or the field is off screen. The grid under it keeps
+// the semantics, the hit targets and the no-JavaScript dots; `onLive` fires once the canvas has drawn its cloud, so the
+// page can hide its own dots without a frame where neither shows.
 
 export interface FieldDot {
   i: number;
@@ -12,6 +13,9 @@ export interface FieldDot {
   size: number;
   week: number;
   month: string;
+  cloudX: number;
+  cloudY: number;
+  lag: number;
 }
 
 interface Options {
@@ -26,19 +30,10 @@ const LEAN = 4;
 // springs: position, and scale/glow/opacity (stiffness, damping)
 const POS_K = 170, POS_C = 2 * 0.72 * Math.sqrt(170);
 const AMP_K = 240, AMP_C = 2 * 0.7 * Math.sqrt(240);
-// the gather: a breath out when it starts in view, the release spread across the weeks, the ripple's start and speed (px/s)
-const BREATH = 320, SPREAD = 620, RIPPLE_AT = 1050, RIPPLE_SPEED = 1100;
+// the gather: the release spread across the weeks, the ripple's start and speed (px/s)
+const SPREAD = 620, RIPPLE_AT = 1050, RIPPLE_SPEED = 1100;
+// the cloud's opacity and scale; af.css draws the page's dots in the cloud with the same two
 const CLOUD = 0.45, CLOUD_SCALE = 0.75;
-
-// a small seeded generator, so the cloud is the same on every visit
-function mulberry(seed: number) {
-  return () => {
-    seed = (seed + 0x6d2b79f5) | 0;
-    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
 
 export class DotField {
   private ctx: CanvasRenderingContext2D;
@@ -48,7 +43,7 @@ export class DotField {
   private ox: Float32Array; private oy: Float32Array; private vx: Float32Array; private vy: Float32Array;
   private sc: Float32Array; private vsc: Float32Array; private gl: Float32Array; private vgl: Float32Array;
   private al: Float32Array; private val: Float32Array;
-  private cloudX: Float32Array; private cloudY: Float32Array; private release: Float32Array; private kicked: Uint8Array;
+  private release: Float32Array; private kicked: Uint8Array;
   private colors: string[] = [];
   private ink = "#000";
   private glow: HTMLCanvasElement | null = null;
@@ -58,8 +53,8 @@ export class DotField {
   private active: number | null = null;
   private month: string | null = null;
   private introAt: number | null = null;
-  // off screen at first, the dots wait in their cloud until the gather starts
-  private hold = false;
+  // the dots wait in their cloud until the gather starts
+  private hold = true;
   private armed = false;
   private onscreen = false;
   private started = false;
@@ -76,15 +71,12 @@ export class DotField {
     const f = () => new Float32Array(n);
     this.cx = f(); this.cy = f(); this.r0 = f(); this.vis = new Uint8Array(n);
     this.ox = f(); this.oy = f(); this.vx = f(); this.vy = f();
-    this.sc = f().fill(1); this.vsc = f(); this.gl = f(); this.vgl = f(); this.al = f().fill(1); this.val = f();
-    this.cloudX = f(); this.cloudY = f(); this.release = f(); this.kicked = new Uint8Array(n);
-    const rand = mulberry(898);
+    this.sc = f().fill(CLOUD_SCALE); this.vsc = f(); this.gl = f(); this.vgl = f(); this.al = f().fill(CLOUD); this.val = f();
+    this.release = f(); this.kicked = new Uint8Array(n);
     for (let i = 0; i < n; i++) {
-      const a = rand() * Math.PI * 2;
-      const d = 10 + rand() * 30;
-      this.cloudX[i] = Math.cos(a) * d;
-      this.cloudY[i] = Math.sin(a) * d * 0.7;
-      this.release[i] = (dots[i].week / Math.max(1, opts.weeks - 1)) * SPREAD + rand() * 60;
+      this.ox[i] = dots[i].cloudX;
+      this.oy[i] = dots[i].cloudY;
+      this.release[i] = (dots[i].week / Math.max(1, opts.weeks - 1)) * SPREAD + dots[i].lag * 60;
     }
     const byI = new Map<number, HTMLElement>();
     grid.querySelectorAll<HTMLElement>("[data-i]").forEach((el) => byI.set(Number(el.dataset.i), el));
@@ -129,16 +121,9 @@ export class DotField {
   private onView(e: IntersectionObserverEntry) {
     this.onscreen = e.isIntersecting;
     if (!this.started) {
-      // the first report: off screen, the dots wait in their cloud; on screen, they start settled, as the page drew them
+      // the first report: draw the cloud the page's dots are showing, then take over from them
       this.started = true;
       this.armed = true;
-      if (!e.isIntersecting) {
-        for (let i = 0; i < this.n; i++) {
-          this.ox[i] = this.cloudX[i]; this.oy[i] = this.cloudY[i];
-          this.al[i] = CLOUD; this.sc[i] = CLOUD_SCALE;
-        }
-        this.hold = true;
-      }
       this.layout();
       this.paint();
       if (!this.live) {
@@ -148,8 +133,7 @@ export class DotField {
     }
     if (this.armed && e.intersectionRatio >= 0.6) {
       this.armed = false;
-      // starting from the settled dots, they first breathe out to the cloud; from the cloud, they gather at once
-      this.introAt = performance.now() - (this.hold ? BREATH : 0);
+      this.introAt = performance.now();
       this.hold = false;
     }
     if (this.onscreen) this.wake();
@@ -215,14 +199,14 @@ export class DotField {
     const intro = this.introAt;
     const since = intro === null ? Infinity : now - intro;
     const today = this.opts.today;
-    const rippleR = since > RIPPLE_AT + BREATH ? ((since - RIPPLE_AT - BREATH) / 1000) * RIPPLE_SPEED : -1;
-    let busy = intro !== null && since < BREATH + SPREAD + 400;
+    const rippleR = since > RIPPLE_AT ? ((since - RIPPLE_AT) / 1000) * RIPPLE_SPEED : -1;
+    let busy = intro !== null && since < SPREAD + 400;
     let pending = false;
     for (let i = 0; i < this.n; i++) {
       if (!this.vis[i]) continue;
       let tx = 0, ty = 0, ts = 1, tg = 0, ta = 1;
-      if (this.hold || (intro !== null && since < BREATH + this.release[i])) {
-        tx = this.cloudX[i]; ty = this.cloudY[i]; ts = CLOUD_SCALE; ta = CLOUD;
+      if (this.hold || (intro !== null && since < this.release[i])) {
+        tx = this.dots[i].cloudX; ty = this.dots[i].cloudY; ts = CLOUD_SCALE; ta = CLOUD;
       }
       if (this.month && this.dots[i].month !== this.month) ta *= 0.28;
       if (this.px !== null) {
