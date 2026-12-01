@@ -282,8 +282,19 @@ a.af-entry-body:hover::after { transform: translateX(3px) rotate(45deg); }
   padding: clamp(20px, 3vw, 40px) var(--af-gutter) clamp(48px, 7vw, var(--entry)); box-sizing: content-box;
 }
 .af-article > * { min-width: 0; }
+/* the rail: the date block, then (on a wide column) the post's sections, which follow the reader down */
+.af-article-rail { display: grid; align-content: start; gap: 40px; align-self: stretch; }
+.af-toc { font-size: 13px; line-height: 1.35; }
+.af-toc ol { list-style: none; margin: 0; padding: 0; display: grid; border-left: 1px solid var(--hairline); }
+.af-toc a { display: block; margin-left: -1px; padding: 5px 0 5px 12px; border-left: 1.5px solid transparent; color: var(--muted); text-decoration: none; transition: color 0.2s var(--ease-out), border-color 0.2s var(--ease-out); }
+.af-toc a:hover { color: var(--ink); }
+.af-toc a[aria-current] { color: var(--ink); border-left-color: var(--ink); }
+.af-toc--live { position: sticky; top: calc(var(--af-band) + 24px); transition: opacity 0.2s var(--ease-out), visibility 0.2s; }
+.af-toc--aside { opacity: 0; visibility: hidden; }
+@media print { .af-toc { display: none; } }
 @container col (max-width: 760px) {
   .af-article { grid-template-columns: minmax(0, 1fr); row-gap: 12px; }
+  .af-toc { display: none; }
 }
 
 /* ---- stats: a ruled row of figures ---- */
@@ -309,6 +320,7 @@ a.af-entry-body:hover::after { transform: translateX(3px) rotate(45deg); }
 .af-legend { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 14px; color: var(--muted); }
 .af-legend li { display: inline-flex; align-items: center; gap: 8px; }
 .af-legend i { flex: none; width: 12px; height: 12px; border-radius: var(--radius-mark); }
+@container col (max-width: 560px) { .af-legend { gap: 4px 14px; font-size: 13px; } .af-legend li { gap: 6px; } }
 .af-chart-plot { min-width: 0; }
 .af-chart-plot svg { display: block; width: 100%; height: auto; overflow: visible; }
 .af-chart figcaption { font-size: 14px; color: var(--muted); max-width: 40em; }
@@ -378,6 +390,39 @@ a.af-entry-body:hover::after { transform: translateX(3px) rotate(45deg); }
   border: 1.5px solid var(--ink); border-radius: var(--radius-pill); font-size: 0.76em; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums;
 }
 .af-prose > ul:has(> li > .af-step:first-child) { list-style: none; padding-left: 0; }
+/* a story (Story.tsx): a chart and its numbered steps, read together. On a phone the steps sit right under a shorter
+   chart; on a wide column the chart is held in view while the steps scroll beside it */
+.af-story { display: grid; gap: 20px; }
+.af-prose > .af-story { max-width: var(--measure-wide); margin-block: calc(var(--block) * 2); }
+.af-story > .af-chart { margin: 0; }
+.af-story > ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; font-size: 15px; line-height: 1.5; text-wrap: pretty; }
+.af-story--live.af-story--active > ul > li { color: var(--muted); }
+.af-story--live > ul > li.af-story-on { color: var(--ink); }
+.af-story > ul > li.af-story-on .af-step { background: var(--ink); color: var(--page); }
+@container col (min-width: 761px) {
+  .af-prose > .af-story {
+    max-width: none; width: min(1180px, calc(100cqw - 2 * var(--af-gutter)));
+    margin-left: calc(-1 * (var(--af-rail) + var(--af-rail-gap)));
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 340px); column-gap: clamp(32px, 4vw, 56px); align-items: start;
+  }
+  .af-story > .af-chart { position: sticky; top: calc(var(--af-band) + 16px); max-width: none; }
+  .af-story:has(.af-data[open]) > .af-chart { position: static; }
+  .af-story > ul { gap: 0; font-size: 16px; }
+  .af-story > ul > li { min-height: 40svh; }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .af-story > ul > li { transition: color 0.3s var(--ease-out); }
+  .af-story .af-step { transition: background-color 0.3s var(--ease-out), color 0.3s var(--ease-out); }
+  .af-c-bar { transition: opacity 0.3s var(--ease-out); }
+  .af-c-pulse { animation: af-ring 0.9s var(--ease-out) 1 both; }
+}
+.af-c-dim { opacity: 0.28; }
+.af-c-mark--on .af-c-step { fill: var(--ink); }
+.af-c-mark--on .af-c-stepn { fill: var(--page); }
+.af-c-hit { fill: transparent; cursor: pointer; }
+.af-c-pulse { fill: none; stroke: var(--ink); stroke-width: 2; transform-box: fill-box; transform-origin: 50% 50%; opacity: 0; }
+@media print { .af-story > .af-chart { position: static; } .af-story > ul > li { min-height: 0; } }
+@keyframes af-ring { from { transform: scale(1); opacity: 0.7; } to { transform: scale(2.2); opacity: 0; } }
 /* a pull quote: one line of the post, set large */
 .af-prose > blockquote.af-pull {
   max-width: var(--measure-rows); margin-block: calc(var(--block) * 2); padding: 0; border: 0; color: var(--ink);
@@ -442,7 +487,7 @@ a.af-entry-body:hover::after { transform: translateX(3px) rotate(45deg); }
   .af-reveal--armed .af-a-pop { opacity: 0; transform: scale(0.85); }
   .af-reveal--armed .af-a-fade { opacity: 0; }
   .af-reveal--armed .af-a-draw { stroke-dasharray: 1 1; stroke-dashoffset: 1; }
-  .af-reveal--in .af-a-grow { transition: transform 650ms var(--ease-out) var(--d, 0ms); }
+  .af-reveal--in .af-a-grow { transition: transform 650ms var(--ease-out) var(--d, 0ms), opacity 0.3s var(--ease-out); }
   .af-reveal--in .af-a-rise { transition: transform 850ms var(--ease-out); }
   /* border-color keeps the pipeline steps' own highlight fade, which this rule would otherwise replace */
   .af-reveal--in .af-a-pop { transition: opacity 400ms var(--ease-out) var(--d, 0ms), transform 450ms var(--ease-out) var(--d, 0ms), border-color 0.3s var(--ease-out); }
@@ -454,7 +499,8 @@ a.af-entry-body:hover::after { transform: translateX(3px) rotate(45deg); }
   .af-flow-wait::after { animation: none; }
 }
 /* the numbers behind a chart */
-.af-data summary { display: inline-flex; align-items: center; min-height: var(--target); font-size: 14px; font-weight: 500; cursor: pointer; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.af-data summary { display: inline-flex; align-items: center; min-height: var(--target); font-size: 13px; font-weight: 400; color: var(--muted); cursor: pointer; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.af-data summary:hover { color: var(--ink); }
 .af-data-scroll { overflow-x: auto; }
 .af-data table { border-collapse: collapse; font: inherit; font-size: 14px; font-variant-numeric: tabular-nums; }
 .af-data th, .af-data td { text-align: right; padding: 6px 0 6px 24px; border-bottom: 1px solid var(--hairline); white-space: nowrap; }
@@ -470,6 +516,8 @@ a.af-entry-body:hover::after { transform: translateX(3px) rotate(45deg); }
 .af-prose > * + * { margin-top: var(--block); }
 .af-prose > :first-child { margin-top: 0; }
 .af-prose > :is(figure, pre, .af-stats, .af-data) { max-width: var(--measure-wide); margin-block: calc(var(--block) * 2); }
+/* a figure that ends in its "Show the numbers" link already carries the link's own space below it */
+.af-prose > figure:has(> .af-data:last-child), .af-prose > .af-story { margin-bottom: calc(var(--block) * 1.25); }
 .af-prose > p, .af-prose > ul, .af-prose > ol, .af-prose > blockquote { max-width: var(--measure-body); text-wrap: pretty; }
 .af-prose h2 { font-size: clamp(22px, 2.1vw, 30px); font-weight: 500; letter-spacing: -0.028em; line-height: 1.15; text-wrap: balance; margin-top: calc(var(--block) * 3); }
 .af-prose h3 { font-size: 17px; font-weight: 500; letter-spacing: -0.012em; margin-top: calc(var(--block) * 2); }

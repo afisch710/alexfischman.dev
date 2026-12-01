@@ -20,6 +20,8 @@ export interface Post {
   tags: string[];
   draft: boolean;
   featured?: boolean;
+  // A desktop list of the post's sections in the rail, following the reader.
+  toc?: boolean;
   stats?: PostStat[];
   figure?: PostFigure | null;
 }

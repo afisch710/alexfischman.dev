@@ -1,5 +1,6 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useContext, useEffect, useRef, useState } from "react";
 import { reducedMotion, revealClass, useReveal, type RevealPhase } from "@/lib/reveal";
+import { StoryContext } from "./Story";
 
 // A chart or diagram a post declares in a ```chart block of JSON. It draws in the site's chart frame (.af-chart) and
 // colors, sized to its column so its text stays legible on a phone, with a hover and keyboard readout and a table of its
@@ -246,6 +247,8 @@ function HeatPlot({ spec }: { spec: Heat }) {
 
 function XYPlot({ spec }: { spec: Columns | Line | Pair | Area }) {
   const [ref, width] = useWidth(720);
+  // inside a story (Story.tsx) the chart is shorter, so it and the step being read fit on one screen
+  const story = useContext(StoryContext);
   const [at, setAt] = useState<number | null>(null);
   const phone = width < PHONE;
   const digits = spec.digits ?? 0;
@@ -257,7 +260,7 @@ function XYPlot({ spec }: { spec: Columns | Line | Pair | Area }) {
   const padR = spec.type === "area" || spec.type === "pair" ? (phone ? 72 : 104) : 40;
   const padT = spec.type === "columns" && spec.steps ? 40 : 28;
   const padB = 26;
-  const height = phone ? 250 : spec.wide ? 360 : 300;
+  const height = story ? (phone ? 190 : 330) : phone ? 250 : spec.wide ? 360 : 300;
   const plotW = width - padL - padR;
   const plotH = height - padT - padB;
   const base = padT + plotH;
@@ -286,6 +289,16 @@ function XYPlot({ spec }: { spec: Columns | Line | Pair | Area }) {
     tip = { left: sx(at) > width / 2 ? sx(at) - 200 : sx(at) + 12, top: padT - 4, head: xLong[at], rows };
   }
 
+  // a story's active step: its columns run from its marker to the column before the next step's
+  let shown: ((i: number) => boolean) | null = null;
+  if (story?.active != null && spec.type === "columns" && spec.steps) {
+    const k = spec.steps.findIndex((t) => t.n === story.active);
+    if (k >= 0) {
+      const from = spec.steps[k].at;
+      const to = k + 1 < spec.steps.length ? spec.steps[k + 1].at - 1 : n - 1;
+      shown = (i) => i >= from && i <= to;
+    }
+  }
   const barW = px(Math.min(spec.wide ? 32 : 24, Math.max(3, band - 2)));
   const r = Math.min(4, barW / 2);
 
@@ -325,8 +338,8 @@ function XYPlot({ spec }: { spec: Columns | Line | Pair | Area }) {
               const h = px(base - y);
               const rr = Math.min(r, h);
               const d = h <= 0 ? "" : `M${x},${base}V${px(y + rr)}Q${x},${y} ${px(x + rr)},${y}H${px(x + barW - rr)}Q${px(x + barW)},${y} ${px(x + barW)},${px(y + rr)}V${base}Z`;
-              return <path key={i} d={d} className="af-a-grow"
-                style={{ fill: TONE[toneAt(spec.phases, i)], opacity: at === null || at === i ? 1 : 0.55, ...delay(lag(i)) }} />;
+              return <path key={i} d={d} className={`af-a-grow af-c-bar${shown && !shown(i) ? " af-c-dim" : ""}`}
+                style={{ fill: TONE[toneAt(spec.phases, i)], opacity: at === null ? undefined : at === i ? 1 : 0.55, ...delay(lag(i)) }} />;
             })}
             {spec.ref && (
               <g className="af-a-pop" style={delay(700)}>
@@ -337,11 +350,14 @@ function XYPlot({ spec }: { spec: Columns | Line | Pair | Area }) {
             {(spec.steps ?? []).map((s, k) => {
               const x = px(sx(s.at) - band / 2);
               const cy = padT - 22;
+              const on = story?.active === s.n;
               return (
-                <g key={s.n} className="af-a-pop" style={delay(800 + k * 160)}>
+                <g key={s.n} className={`af-a-pop${on ? " af-c-mark--on" : ""}`} style={delay(800 + k * 160)}>
                   <line className="af-c-axis" x1={x} x2={x} y1={cy + 10} y2={sy(spec.values[s.at]) - 4} />
+                  {on && story.arrival > 0 && <circle key={story.arrival} cx={x} cy={cy} r={10} className="af-c-pulse" />}
                   <circle cx={x} cy={cy} r={10} className="af-c-step" />
                   <text className="af-c-stepn" x={x} y={cy + 4} textAnchor="middle">{s.n}</text>
+                  {story && <circle cx={x} cy={cy} r={20} className="af-c-hit" onClick={() => story.setActive(s.n)} />}
                 </g>
               );
             })}
