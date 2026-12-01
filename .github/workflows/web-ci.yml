@@ -11,6 +11,9 @@ on:
 jobs:
   validate:
     runs-on: ubuntu-latest
+    env:
+      FFMPEG_BUILD: autobuild-2026-10-31-12-59/ffmpeg-n8.1.3-27-g8dca1586f4-linux64-gpl-8.1
+      FFMPEG_SHA256: 41e9c565594c390622cf968d82fa4135d9e9a11d06c1515644288cbc844e3380
 
     steps:
     - uses: actions/checkout@v4
@@ -64,9 +67,27 @@ jobs:
         key: share-cards-${{ hashFiles('content/**', 'web/scripts/share-card/**', 'web/scripts/generate-share-cards.ts', 'web/scripts/generate-posts.ts', 'web/scripts/generate-experience.ts', 'web/src/lib/shareCards.ts', 'web/src/lib/site.ts', 'web/src/lib/work.ts', 'web/src/lib/readingTime.ts', 'web/public/af-navy.svg', 'web/yarn.lock') }}
         restore-keys: share-cards-
 
+    # A pinned, checksum-verified static ffmpeg from BtbN/FFmpeg-Builds (a month-end build; those are kept), cached, so a
+    # card change never waits on Ubuntu's package mirrors (apt-get install took 10-12 minutes on two deploys).
+    - name: Cache ffmpeg
+      id: ffmpeg
+      if: steps.share-cards.outputs.cache-hit != 'true'
+      uses: actions/cache@v4
+      with:
+        path: ~/.ffmpeg
+        key: ffmpeg-${{ env.FFMPEG_BUILD }}
+
     - name: Install ffmpeg
       if: steps.share-cards.outputs.cache-hit != 'true'
-      run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+      run: |
+        if [ "${{ steps.ffmpeg.outputs.cache-hit }}" != 'true' ]; then
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/ffmpeg.tar.xz" "https://github.com/BtbN/FFmpeg-Builds/releases/download/${FFMPEG_BUILD%%/*}/${FFMPEG_BUILD#*/}.tar.xz"
+          echo "$FFMPEG_SHA256  $RUNNER_TEMP/ffmpeg.tar.xz" | sha256sum -c -
+          mkdir -p ~/.ffmpeg
+          tar -xJf "$RUNNER_TEMP/ffmpeg.tar.xz" -C ~/.ffmpeg --strip-components=2 "${FFMPEG_BUILD#*/}/bin/ffmpeg"
+        fi
+        echo "$HOME/.ffmpeg" >> "$GITHUB_PATH"
+        v=$(~/.ffmpeg/ffmpeg -hide_banner -version) && echo "${v%%$'\n'*}"
 
     - name: Run Prebuild
       run: yarn prebuild
