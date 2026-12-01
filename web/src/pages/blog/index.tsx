@@ -3,6 +3,7 @@ import { GetStaticProps } from 'next';
 import type { Post } from '../../types/blog';
 import postsData from '../../data/posts.json';
 import CustomHead from '@/components/common/Head';
+import { SITE_CARDS } from '@/lib/shareCards';
 import PageLayout from '@/components/layout/PageLayout';
 import { PostEntry, Stream } from '@/components/af/Entry';
 
@@ -12,7 +13,7 @@ export default function BlogIndex({ posts }: { posts: Post[] }) {
             <CustomHead
                 title="Writing | Alex Fischman"
                 description="Writing by Alex Fischman on building software and the projects along the way."
-                ogImage="/af_dark.png"
+                card={SITE_CARDS.writing}
                 ogUrl="https://www.alexfischman.dev/blog"
                 keywords="Alex Fischman, blog, writing, software engineering, agents, Smarter Weather, web development"
             />

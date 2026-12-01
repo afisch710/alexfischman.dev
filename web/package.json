@@ -3,7 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "prebuild": "ts-node scripts/generate-posts.ts && ts-node scripts/generate-experience.ts && ts-node scripts/copy-about.ts && ts-node scripts/generate-sitemap.ts",
+    "prebuild": "ts-node scripts/generate-posts.ts && ts-node scripts/generate-experience.ts && ts-node scripts/copy-about.ts && ts-node scripts/generate-sitemap.ts && yarn share-cards",
+    "share-cards": "ts-node -T -O '{\"module\":\"commonjs\",\"moduleResolution\":\"node\"}' scripts/generate-share-cards.ts",
+    "render:share-sky": "node scripts/render-share-sky.mjs",
     "dev": "next dev --turbopack",
     "dev:strict": "next dev --turbopack",
     "dev:strict-check": "next lint && next dev --turbopack",
@@ -25,6 +27,7 @@
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
+    "@fontsource-variable/inter": "5.3.0",
     "@octokit/graphql": "^8.2.2",
     "@octokit/rest": "^21.1.1",
     "@types/node": "^20",
@@ -34,6 +37,7 @@
     "eslint": "^9",
     "eslint-config-next": "15.2.6",
     "link-preview-js": "^3.0.14",
+    "playwright-core": "1.65.1",
     "ts-node": "^10.9.2",
     "typescript": "^5"
   }

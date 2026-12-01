@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Share card text</title>
+<!-- The share card's text layer: transparent, 1200x630, drawn over the sky loop by scripts/generate-share-cards.ts.
+     The generator fills the font and mark placeholders with data URLs (Inter, the site's variable font, in its
+     Latin and Latin Extended subsets, and public/af-navy.svg), so the page needs no server and no network. -->
+<style>
+@font-face {
+  font-family: Inter; src: url(__FONT__) format("woff2"); font-weight: 100 900; font-display: block;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F,
+    U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: Inter; src: url(__FONT_EXT__) format("woff2"); font-weight: 100 900; font-display: block;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF,
+    U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+html, body { margin: 0; background: transparent; }
+.card {
+  position: relative; width: 1200px; height: 630px; overflow: hidden;
+  font-family: Inter, sans-serif; font-optical-sizing: auto; color: #05081c; -webkit-font-smoothing: antialiased;
+}
+/* af.css's .af-rise stops: the page rising over the low sky, so the title sits on light ground */
+.rise {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 330px;
+  background: linear-gradient(to bottom, transparent 0%, rgb(255 255 255 / .03) 12%, rgb(255 255 255 / .11) 25%,
+    rgb(255 255 255 / .26) 40%, rgb(255 255 255 / .5) 56%, rgb(255 255 255 / .74) 71%, rgb(255 255 255 / .91) 85%,
+    rgb(255 255 255 / .98) 92%, #fff 97%);
+}
+.card.tall .rise { height: 460px; }
+/* top left; the top right stays empty for the sun */
+.mark { position: absolute; left: 64px; top: 48px; display: flex; align-items: center; gap: 14px; font-size: 26px; font-weight: 500; letter-spacing: -0.012em; white-space: nowrap; }
+.mark img { width: 40px; height: 40px; }
+.mark .sec { font-weight: 400; }
+.copy { position: absolute; left: 64px; bottom: 56px; width: 1072px; display: grid; gap: 20px; }
+.title { font-weight: 500; letter-spacing: -0.042em; line-height: 1.04; text-wrap: balance; overflow-wrap: anywhere; white-space: pre-line; }
+.title.clamp { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
+.meta { font-size: 32px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.meta span { font-weight: 400; color: #475569; }
+/* never painted: a fixed headline at the title's settings, measured to prove Inter's display optical size is in use */
+.probe { position: absolute; left: 0; top: 0; visibility: hidden; white-space: nowrap; font-size: 100px; font-weight: 500; letter-spacing: -0.042em; }
+</style>
+<div class="card">
+  <span class="probe">Smarter Weather.</span>
+  <div class="rise"></div>
+  <div class="mark"><img src="__MARK__" alt=""><span>alexfischman.dev</span><span class="sec"></span></div>
+  <div class="copy"><div class="title"></div><div class="meta"></div></div>
+</div>
+<script>
+const SIZES = [100, 88, 76, 64, 54];
+// Draws one card. A "\n" in the title is a forced break. The title takes the first size at which it fits in 3 lines;
+// at the last size it may take 4, and is clamped with an ellipsis beyond that.
+window.renderCard = async ({ section, title, meta }) => {
+  // Load the faces this card's text needs (Latin, and Latin Extended when it has accented letters) before measuring.
+  const text = [section || '', title, ...meta, 'alexfischman.dev'].join(' ');
+  await document.fonts.load('500 100px Inter', text);
+  await document.fonts.load('400 32px Inter', text);
+  const q = (s) => document.querySelector(s);
+  q('.sec').textContent = section ? '/ ' + section : '';
+  const t = q('.title');
+  t.textContent = title;
+  t.className = 'title';
+  const m = q('.meta');
+  m.textContent = '';
+  meta.forEach((part, i) => {
+    if (i === 0) { m.append(part); return; }
+    const s = document.createElement('span');
+    s.textContent = ' · ' + part;
+    m.append(s);
+  });
+  let size = SIZES[0];
+  let lines = 0;
+  for (size of SIZES) {
+    t.style.fontSize = size + 'px';
+    lines = Math.round(t.getBoundingClientRect().height / (size * 1.04));
+    if (lines <= 3) break;
+  }
+  if (lines > 4) {
+    t.classList.add('clamp');
+    lines = 4;
+  }
+  q('.card').classList.toggle('tall', lines >= 3);
+  await document.fonts.ready;
+  const loaded = [...document.fonts].some((f) => f.family.replace(/"/g, '') === 'Inter' && f.status === 'loaded');
+  const probe = q('.probe').getBoundingClientRect().width;
+  return { size, lines, probe, font: loaded && document.fonts.check('500 100px Inter', text) && document.fonts.check('400 32px Inter', text) };
+};
+</script>

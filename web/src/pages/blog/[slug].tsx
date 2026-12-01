@@ -5,6 +5,7 @@ import BlogPost from '../../components/blog/BlogPost';
 import { Post } from '../../types/blog';
 import postsData from '../../data/posts.json';
 import CustomHead from '@/components/common/Head';
+import { SITE_CARDS, postCard, shareCardImage } from '@/lib/shareCards';
 import ArticleStructuredData from '@/components/common/ArticleStructuredData';
 import BreadcrumbStructuredData from '@/components/common/BreadcrumbStructuredData';
 import PageLayout from '@/components/layout/PageLayout';
@@ -22,7 +23,8 @@ export default function BlogPostPage({ post, isNew, older }: BlogPostPageProps) 
       <CustomHead
         title={`${post.title} | Alex Fischman`}
         description={post.description}
-        ogImage={post.ogImage || '/af_dark.png'}
+        card={post.draft ? undefined : postCard(post)}
+        ogImage={post.ogImage}
         ogUrl={`https://www.alexfischman.dev/blog/${post.slug}`}
         ogType="article"
         keywords={`Alex Fischman, blog, ${post.tags?.join(', ')}`}
@@ -42,7 +44,7 @@ export default function BlogPostPage({ post, isNew, older }: BlogPostPageProps) 
           name: "Alex Fischman",
           url: "https://www.alexfischman.dev"
         }}
-        image={post.ogImage || '/af_dark.png'}
+        image={post.ogImage || shareCardImage((post.draft ? SITE_CARDS.home : postCard(post)).key)}
         url={`https://www.alexfischman.dev/blog/${post.slug}`}
         keywords={post.tags || []}
       />

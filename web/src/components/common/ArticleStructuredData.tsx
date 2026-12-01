@@ -1,5 +1,6 @@
 import Head from 'next/head';
 import React from 'react';
+import { absoluteUrl } from './Head';
 
 interface ArticleStructuredDataProps {
   headline: string;
@@ -30,7 +31,7 @@ export default function ArticleStructuredData({
     "@type": "Article",
     "headline": headline,
     "description": description,
-    "image": `https://www.alexfischman.dev${image}`,
+    "image": absoluteUrl(image),
     "datePublished": datePublished,
     "dateModified": dateModified || datePublished,
     "author": {

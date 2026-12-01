@@ -4,6 +4,7 @@ import { GetStaticProps } from 'next';
 import type { Experience } from '../../types/experience';
 import experiencesData from '../../data/experience.json';
 import CustomHead from '@/components/common/Head';
+import { SITE_CARDS } from '@/lib/shareCards';
 import PageLayout from '@/components/layout/PageLayout';
 import { Entry, Stream } from '@/components/af/Entry';
 import { firstSentence, groupWork, type WorkGroup } from '@/lib/work';
@@ -14,7 +15,7 @@ export default function WorkPage({ groups }: { groups: WorkGroup[] }) {
             <CustomHead
                 title="Work | Alex Fischman"
                 description="Work by Alex Fischman: Smarter Weather, side projects, and ten years at Microsoft on Phone Link for iPhone, Phone Link, Windows and Windows Phone."
-                ogImage="/af_dark.png"
+                card={SITE_CARDS.work}
                 ogUrl="https://www.alexfischman.dev/experience"
                 keywords="Alex Fischman, work, experience, Microsoft, Phone Link, iOS, Bluetooth, cross-device, Smarter Weather"
             />

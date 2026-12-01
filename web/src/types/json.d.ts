@@ -16,7 +16,6 @@ interface AboutRole {
 interface AboutData {
   title: string;
   description: string;
-  ogImage: string;
   headline: string;
   now: string;
   sections: { label: string; paragraphs: string[] }[];

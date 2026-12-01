@@ -9,6 +9,7 @@ import BreadcrumbStructuredData from '@/components/common/BreadcrumbStructuredDa
 import PageLayout from '@/components/layout/PageLayout';
 import { Entry, Stream } from '@/components/af/Entry';
 import { groupOf } from '@/lib/work';
+import { entryCard } from '@/lib/shareCards';
 
 interface ExperienceSlugPageProps {
   experience: Experience;
@@ -21,7 +22,8 @@ export default function ExperienceSlugPage({ experience, group }: ExperienceSlug
       <CustomHead
         title={`${experience.title} | Alex Fischman`}
         description={experience.description}
-        ogImage={experience.ogImage || '/af_dark.png'}
+        card={entryCard(experience)}
+        ogImage={experience.ogImage}
         ogUrl={`https://www.alexfischman.dev/experience/${experience.slug}`}
         keywords={`Alex Fischman, experience, ${experience.tags?.join(', ')}`}
       />

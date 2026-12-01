@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en" data-scene="cirrus">
+<meta charset="utf-8">
+<title>Share card sky</title>
+<link rel="icon" href="data:,">
+<!-- The text-free sky behind every share card, captured by scripts/render-share-sky.mjs. It calls only the live sky's
+     public host API, as Sky.tsx does; the runtime is served from the gitignored public/sky-live/. -->
+<style>
+html, body { margin: 0; background: #fff; }
+.card { position: relative; width: 1200px; height: 630px; overflow: hidden; }
+.pic { position: absolute; inset: 0; }
+.sky { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; visibility: hidden; }
+.pic[data-live] > .sky { visibility: visible; }
+</style>
+<div class="card"><div class="pic"></div></div>
+<script type="module">
+const mod = await import("/sky-live/index.mjs");
+mod.startLiveSky(document.querySelector(".pic"), { ...mod.default, liveUrl: "/sky-live/live.js" }, {
+  sceneAttr: "data-scene",
+  darkClass: "af-dark",
+  liveAttr: "data-live",
+  canvasClass: "sky",
+  canvasAttr: "data-sky",
+  bandSelector: ".card",
+  bandHeight: "0px",
+});
+window.__ready = true;
+</script>
