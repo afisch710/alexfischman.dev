@@ -15,6 +15,7 @@ This directory contains scripts used to generate data for the website.
 The `generate-github-profile.ts` script fetches GitHub profile data including:
 - Total contributions
 - Monthly contribution breakdown
+- Daily contribution counts for the last year (the calendar on Home)
 - Workflow run statistics
 
 ### Prerequisites
@@ -107,6 +108,10 @@ The script generates a JSON file at `web/public/github-profile.json` with the fo
     "2023-02": 67,
     ...
   },
+  "contributionCalendar": {
+    "start": "2022-11-27",
+    "counts": [3, 0, 12, ...]
+  },
   "workflows": {
     "total": 100,
     "success": 95,
@@ -115,7 +120,12 @@ The script generates a JSON file at `web/public/github-profile.json` with the fo
 }
 ```
 
-This data is used by the website to display your GitHub activity and workflow statistics. 
+This data is used by the website to display your GitHub activity and workflow statistics.
+
+`contributionCalendar` is GitHub's contribution calendar for the last year: the first day's date, then one count per
+day, oldest first. It comes from the same query and token as `totalContributions`, so private contributions count the
+same way, and its counts add up to that total. Home reads it (`src/components/github/GithubCalendar.tsx`) and works out
+its figures (active days, weekend days, the longest streak, the busiest day, the shading's quartiles) at build time.
 
 ## Share cards
 

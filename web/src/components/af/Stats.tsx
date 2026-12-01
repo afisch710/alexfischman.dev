@@ -5,7 +5,7 @@ import { useReveal } from "@/lib/reveal";
 // A figure's number counts up from zero the first time the row scrolls into view. The real value stays in the DOM the
 // whole time, for find-in-page and screen readers; the count is a visual-only overlay drawn over it (aria-hidden) while
 // it runs. Without JavaScript, under reduced motion, on screen at load, or for a value with no number in it, nothing moves.
-function CountUp({ value, delay }: { value: string; delay: number }) {
+export function CountUp({ value, delay }: { value: string; delay: number }) {
   const [ref, phase] = useReveal<HTMLSpanElement>(0.5);
   const [shown, setShown] = useState<string | null>(null);
   const m = value.match(/^(\D*)(\d[\d,]*(?:\.\d+)?)(.*)$/);

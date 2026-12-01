@@ -10,6 +10,11 @@ dotenv.config({ path: path.resolve(__dirname, '../.env') });
 type GitHubProfileData = {
   totalContributions: number;
   monthlyContributions: Record<string, number>;
+  // Every day of the contribution calendar, oldest first: the first day's date, then one count per day.
+  contributionCalendar: {
+    start: string;
+    counts: number[];
+  };
   commitContributions: number;
   issueContributions: number;
   prContributions: number;
@@ -161,6 +166,21 @@ async function generateGitHubProfile(username: string, outputFile: string): Prom
     monthlyContributions[monthKey] += day.contributionCount;
   }
 
+  // The daily counts behind the totals (same query, same token, so private contributions count the same way)
+  if (contributionDays.length === 0) {
+    throw new Error('GitHub GraphQL returned no contribution days.');
+  }
+  contributionDays.forEach((day: any, i: number) => {
+    const expected = new Date(Date.parse(`${contributionDays[0].date}T00:00:00Z`) + i * 86400000).toISOString().slice(0, 10);
+    if (day.date !== expected) {
+      throw new Error(`Contribution days are not consecutive: expected ${expected}, got ${day.date}.`);
+    }
+  });
+  const contributionCalendar = {
+    start: contributionDays[0].date,
+    counts: contributionDays.map((day: any) => day.contributionCount),
+  };
+
   // 2. List all repositories (including private) for authenticated user
   console.log('Fetching repository list...');
   const reposResponse = await fetch(
@@ -232,6 +252,7 @@ async function generateGitHubProfile(username: string, outputFile: string): Prom
   const profileData: GitHubProfileData = {
     totalContributions,
     monthlyContributions,
+    contributionCalendar,
     commitContributions,
     issueContributions,
     prContributions,

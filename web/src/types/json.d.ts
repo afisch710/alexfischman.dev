@@ -30,6 +30,10 @@ interface AboutData {
 interface GithubProfileJson {
   totalContributions: number;
   monthlyContributions: Record<string, number>;
+  contributionCalendar: {
+    start: string;
+    counts: number[];
+  };
   commitContributions: number;
   issueContributions: number;
   prContributions: number;

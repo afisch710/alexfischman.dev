@@ -618,3 +618,61 @@ a.af-entry-body:hover::after { transform: translateX(3px) rotate(45deg); }
   text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px;
 }
 .af-share:hover { text-decoration-thickness: 2px; }
+
+/* ---- GitHub calendar on Home (components/github/GithubCalendar): a week per column, Sunday at the top, each day
+   shaded by which quarter of the active days its count falls in. One hue, light to dark, from the site's ramp (step 1
+   is --ramp-1 and step 3 is --dawn in both themes); each theme's four steps are checked as an ordinal ramp against
+   its page. Under a 600px column it shows the last 26 weeks (cells marked af-gh-old drop out) ---- */
+.af-gh {
+  --af-gh-0: var(--hairline); --af-gh-1: var(--ramp-1); --af-gh-2: #777cff; --af-gh-3: var(--dawn); --af-gh-4: #362f9c;
+  --af-gh-cols: 28px repeat(var(--weeks), minmax(0, 1fr));
+}
+[data-theme="dark"] .af-gh { --af-gh-2: #605bc1; --af-gh-4: #b0b2fd; }
+.af-gh-total { font-size: clamp(24px, 2.9vw, 42px); font-weight: 500; letter-spacing: -0.032em; line-height: 1.14; text-wrap: balance; }
+.af-gh-total .af-stat-v { font-size: inherit; letter-spacing: inherit; line-height: inherit; }
+.af-gh-half { display: none; }
+.af-gh-plot { position: relative; display: grid; gap: 4px; }
+.af-gh-months, .af-gh-grid { display: grid; grid-template-columns: var(--af-gh-cols); column-gap: 2px; }
+.af-gh-months { height: 15px; font-size: 11px; line-height: 15px; color: var(--muted); }
+.af-gh-months span { grid-row: 1; grid-column-start: var(--c); min-width: 0; white-space: nowrap; cursor: default; }
+.af-gh-months span:hover { color: var(--ink); }
+.af-gh-grid { row-gap: 2px; touch-action: manipulation; }
+.af-gh-grid:focus-visible { outline-offset: 6px; }
+.af-gh-row { display: contents; }
+.af-gh-dow { align-self: center; font-size: 10px; line-height: 10px; color: var(--muted); }
+.af-gh-d { position: relative; align-self: start; aspect-ratio: 1; border-radius: 2px; background: var(--af-gh-0); }
+.af-gh-d::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--f, transparent); }
+.af-gh-pad { background: none; }
+.af-gh-l1 { --f: var(--af-gh-1); }
+.af-gh-l2 { --f: var(--af-gh-2); }
+.af-gh-l3 { --f: var(--af-gh-3); }
+.af-gh-l4 { --f: var(--af-gh-4); }
+.af-gh-on { z-index: 1; outline: 1.5px solid var(--ink); outline-offset: 1px; }
+.af-gh-tip { min-width: 0; max-width: none; white-space: nowrap; }
+.af-gh-tip b { font-weight: 500; color: var(--ink); }
+.af-gh-legend { gap: 4px 14px; font-size: 13px; }
+.af-gh-legend i { width: 11px; height: 11px; border-radius: 2px; background: var(--f, var(--af-gh-0)); }
+.af-gh .af-data td:first-child { white-space: normal; }
+.af-gh-sum td { font-weight: 500; border-bottom: 0; }
+@container col (max-width: 600px) {
+  .af-gh { --af-gh-cols: 28px repeat(var(--weeks-phone), minmax(0, 1fr)); }
+  .af-gh .af-gh-old { display: none; }
+  .af-gh-months span { grid-column-start: var(--cp); }
+  .af-gh-year { display: none; }
+  .af-gh-half { display: inline; }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .af-gh-d { transition: opacity 0.2s var(--ease-out); }
+  .af-gh-plot.af-reveal--armed .af-gh-d::after { opacity: 0; transform: scale(0.4); }
+  .af-gh-plot.af-reveal--in .af-gh-d::after {
+    --d: calc(var(--w) / var(--weeks) * 800ms + var(--r) * 12ms);
+    transition: opacity 220ms var(--ease-out) var(--d), transform 260ms var(--ease-out) var(--d);
+  }
+}
+@container col (max-width: 600px) {
+  .af-gh-plot.af-reveal--in .af-gh-d::after { --d: calc((var(--w) - var(--from-phone)) / var(--weeks-phone) * 800ms + var(--r) * 12ms); }
+}
+@media print {
+  .af-gh-d, .af-gh-legend i { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .af-gh-tip { display: none; }
+}

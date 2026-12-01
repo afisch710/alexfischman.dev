@@ -11,6 +11,7 @@ import PageLayout from '@/components/layout/PageLayout';
 import { Entry, Now, Section, Stream } from '@/components/af/Entry';
 import Feature from '@/components/af/Feature';
 import SkyPicker from '@/components/af/SkyPicker';
+import GithubCalendar from '@/components/github/GithubCalendar';
 import { site } from '@/lib/site';
 
 interface Role {
@@ -80,6 +81,7 @@ export default function Home({ posts }: { posts: Post[] }) {
                 }
             >
                 <Stream>
+                    <GithubCalendar />
                     <Entry lead when={<Now>Now</Now>}>
                         <div className="af-entry-body">
                             <p className="af-lead">{aboutData.now}</p>
