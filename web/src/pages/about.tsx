@@ -45,9 +45,9 @@ export default function About() {
                     </div>
                 </Entry>
                 {aboutData.sections.map((s) => (
-                    <Section key={s.id} id={s.id} label={s.label}>
+                    <Section key={s.id} anchor={s.id} label={s.label}>
                         {s.paragraphs.map((p, i) => <p key={i} className="af-body">{linked(p)}</p>)}
-                        {s.id === 'build' && <GithubProfile />}
+                        {s.id === 'how-i-build' && <GithubProfile />}
                         {s.links && (
                             <div className="af-actions">
                                 {s.links.map((l) => <Link key={l.href} className="af-more" href={l.href}>{l.label}</Link>)}
@@ -55,10 +55,10 @@ export default function About() {
                         )}
                     </Section>
                 ))}
-                <Section label="Short bio" id="bio">
+                <Section label="Short bio" anchor="short-bio">
                     <p className="af-body">{aboutData.bio}</p>
                 </Section>
-                <Section label="Contact" id="contact">
+                <Section label="Contact" anchor="contact">
                     <p className="af-lead">Email is best: <a className="af-lnk" href={`mailto:${email}`}>{email}</a></p>
                     <div className="af-actions">
                         <a className="af-more" href={linkedin} rel="noopener noreferrer">LinkedIn</a>

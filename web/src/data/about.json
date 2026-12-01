@@ -14,7 +14,7 @@
       ]
     },
     {
-      "id": "build",
+      "id": "how-i-build",
       "label": "How I build",
       "paragraphs": [
         "Smarter Weather is also my bet on how companies will be built next. AI coding agents write its code, inside [a system I built](/experience/agent-native-engineering/) to check their work before it merges, and I'm extending it from shipping software to running the company."
@@ -45,7 +45,7 @@
       ]
     },
     {
-      "id": "outside",
+      "id": "outside-work",
       "label": "Outside work",
       "paragraphs": [
         "I grew up just outside of Chicago, where I played sports year-round and spent a lot of time staring at the sky. Athletics taught me how to compete and how to commit to hard work, and those lessons have stuck with me. Sports also gave me a perspective I lean on for confidence and motivation: once you've survived dozens of hundred-yard sprints at the end of every high school football practice, many challenges suddenly seem more achievable.",
@@ -53,7 +53,7 @@
       ]
     }
   ],
-  "bio": "Alex Fischman is the founder of Smarter Weather, which turns the forecast into advice people and organizations can act on. Before that, Alex spent ten years at Microsoft, building the prototypes that won approval for Phone Link for iPhone and leading its core feature crews. Alex studied electrical engineering at the University of Iowa.",
+  "bio": "Alex Fischman is the founder of Smarter Weather, which turns the forecast into advice people and organizations can act on. Before that, Alex spent ten years at Microsoft, working on everything from Windows Phone to bringing iMessage to Windows. Alex studied electrical engineering at the University of Iowa.",
   "roles": [
     {
       "when": "2024 to now",

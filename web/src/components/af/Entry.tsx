@@ -28,10 +28,11 @@ export function Now({ children }: { children: string }) {
   return <span className="af-now">{children}</span>;
 }
 
-// A labelled entry: a word in the rail, the content in the body.
-export function Section({ label, id, children }: { label: string; id?: string; children: React.ReactNode }) {
+// A labelled entry: a word in the rail, the content in the body. `anchor` is an opt-in id on the heading itself, for a
+// shareable link to the section (the page's scroll-padding lands it below the header).
+export function Section({ label, id, anchor, children }: { label: string; id?: string; anchor?: string; children: React.ReactNode }) {
   return (
-    <Entry lead id={id} when={<h2 className="af-entry-label">{label}</h2>}>
+    <Entry lead id={id} when={<h2 id={anchor} className="af-entry-label">{label}</h2>}>
       <div className="af-entry-body">{children}</div>
     </Entry>
   );
