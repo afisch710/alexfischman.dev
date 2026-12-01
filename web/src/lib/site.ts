@@ -6,8 +6,16 @@ export const site = {
   email: "alex@smarterweather.com",
   github: "https://github.com/afisch710",
   linkedin: "https://www.linkedin.com/in/afischman710",
+  x: "https://x.com/alex_fischman",
   smarterWeather: "https://smarterweather.com",
 };
+
+// A page's final URL: the origin, the path and the trailing slash the export serves every page at (trailingSlash), so
+// canonical, og:url, structured data, the sitemap and the feed never name a URL that redirects. "/" is the root.
+export function pageUrl(path: string = "/"): string {
+  const trimmed = path.replace(/^\/+|\/+$/g, "");
+  return trimmed ? `${site.url}/${trimmed}/` : `${site.url}/`;
+}
 
 export function monthYear(date: string): string {
   return new Date(date).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" });

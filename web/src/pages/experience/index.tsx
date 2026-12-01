@@ -16,7 +16,7 @@ export default function WorkPage({ groups }: { groups: WorkGroup[] }) {
                 title="Work | Alex Fischman"
                 description="Work by Alex Fischman: Smarter Weather, side projects, and ten years at Microsoft on Phone Link for iPhone, Phone Link, Windows and Windows Phone."
                 card={SITE_CARDS.work}
-                ogUrl="https://www.alexfischman.dev/experience"
+                path="/experience"
                 keywords="Alex Fischman, work, experience, Microsoft, Phone Link, iOS, Bluetooth, cross-device, Smarter Weather"
             />
             <Stream>

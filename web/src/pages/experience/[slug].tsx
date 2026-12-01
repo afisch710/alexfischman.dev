@@ -10,6 +10,7 @@ import type { Layout } from '@/components/layout/PageLayout';
 import { Entry, Stream } from '@/components/af/Entry';
 import { groupOf } from '@/lib/work';
 import { entryCard } from '@/lib/shareCards';
+import { pageUrl } from '@/lib/site';
 
 interface ExperienceSlugPageProps {
   experience: Experience;
@@ -24,14 +25,14 @@ export default function ExperienceSlugPage({ experience, group }: ExperienceSlug
         description={experience.description}
         card={entryCard(experience)}
         ogImage={experience.ogImage}
-        ogUrl={`https://www.alexfischman.dev/experience/${experience.slug}`}
+        path={`/experience/${experience.slug}`}
         keywords={`Alex Fischman, experience, ${experience.tags?.join(', ')}`}
       />
       <BreadcrumbStructuredData
         items={[
-          { name: "Home", url: "https://www.alexfischman.dev/" },
-          { name: "Work", url: "https://www.alexfischman.dev/experience" },
-          { name: experience.title, url: `https://www.alexfischman.dev/experience/${experience.slug}` }
+          { name: "Home", url: pageUrl('/') },
+          { name: "Work", url: pageUrl('/experience') },
+          { name: experience.title, url: pageUrl(`/experience/${experience.slug}`) }
         ]}
       />
       <ExperiencePage experience={experience} org={group?.org ?? experience.company} group={group && group.title !== group.org ? group.title : undefined} />

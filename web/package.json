@@ -3,7 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "prebuild": "ts-node scripts/generate-posts.ts && ts-node scripts/generate-experience.ts && ts-node scripts/copy-about.ts && ts-node scripts/generate-sitemap.ts && yarn share-cards",
+    "prebuild": "ts-node scripts/generate-posts.ts && ts-node scripts/generate-experience.ts && ts-node scripts/copy-about.ts && yarn feeds && yarn share-cards",
+    "feeds": "ts-node -T -O '{\"module\":\"commonjs\",\"moduleResolution\":\"node\"}' scripts/generate-sitemap.ts && ts-node -T -O '{\"module\":\"commonjs\",\"moduleResolution\":\"node\"}' scripts/generate-rss.ts",
     "share-cards": "ts-node -T -O '{\"module\":\"commonjs\",\"moduleResolution\":\"node\"}' scripts/generate-share-cards.ts",
     "render:share-sky": "node scripts/render-share-sky.mjs",
     "dev": "next dev --turbopack",

@@ -13,7 +13,7 @@ import Feature from '@/components/af/Feature';
 import SkyPicker from '@/components/af/SkyPicker';
 import Spotlight from '@/components/af/Spotlight';
 import GithubCalendar from '@/components/github/GithubCalendar';
-import { site } from '@/lib/site';
+import { pageUrl, site } from '@/lib/site';
 
 interface Role {
     when: string;
@@ -41,22 +41,21 @@ export default function Home({ posts }: Props) {
             <CustomHead
                 title={site.title}
                 description={site.description}
-                ogUrl="https://www.alexfischman.dev/"
-                canonical="/"
+                path="/"
                 keywords="Alex Fischman, Smarter Weather, founder, software engineer, Microsoft, Phone Link for iPhone, weather technology, agents"
             />
             <PersonStructuredData
                 name="Alex Fischman"
                 jobTitle="Founder, Smarter Weather"
                 description={site.description}
-                url="https://www.alexfischman.dev"
+                url={pageUrl('/')}
                 image="/headshot.JPG"
                 email={site.email}
-                sameAs={[site.github, site.linkedin]}
+                sameAs={[site.github, site.linkedin, site.x]}
                 worksFor={[
                     {
                         name: "Smarter Weather",
-                        url: "https://smarterweather.com"
+                        url: site.smarterWeather
                     }
                 ]}
                 knowsAbout={[
@@ -71,8 +70,7 @@ export default function Home({ posts }: Props) {
             <WebsiteStructuredData
                 name="Alex Fischman"
                 description="Alex Fischman's site: building Smarter Weather, writing and work."
-                url="https://www.alexfischman.dev"
-                includeSearchAction={true}
+                url={pageUrl('/')}
             />
             <Stream>
                 <GithubCalendar />

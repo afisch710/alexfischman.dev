@@ -14,7 +14,7 @@ export default function BlogIndex({ posts }: { posts: Post[] }) {
                 title="Writing | Alex Fischman"
                 description="Writing by Alex Fischman on building software and the projects along the way."
                 card={SITE_CARDS.writing}
-                ogUrl="https://www.alexfischman.dev/blog"
+                path="/blog"
                 keywords="Alex Fischman, blog, writing, software engineering, agents, Smarter Weather, web development"
             />
             <Stream>

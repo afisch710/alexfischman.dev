@@ -11,6 +11,7 @@ import ArticleStructuredData from '@/components/common/ArticleStructuredData';
 import BreadcrumbStructuredData from '@/components/common/BreadcrumbStructuredData';
 import type { Layout } from '@/components/layout/PageLayout';
 import { Entry, PostEntry, Stream } from '@/components/af/Entry';
+import { pageUrl } from '@/lib/site';
 
 interface BlogPostPageProps {
   post: Post;
@@ -26,16 +27,16 @@ export default function BlogPostPage({ post, isNew, older }: BlogPostPageProps) 
         description={post.description}
         card={post.draft ? undefined : postCard(post)}
         ogImage={post.ogImage}
-        ogUrl={`https://www.alexfischman.dev/blog/${post.slug}`}
+        path={`/blog/${post.slug}`}
         ogType="article"
         keywords={`Alex Fischman, blog, ${post.tags?.join(', ')}`}
         noindex={post.draft}
       />
       <BreadcrumbStructuredData
         items={[
-          { name: "Home", url: "https://www.alexfischman.dev/" },
-          { name: "Writing", url: "https://www.alexfischman.dev/blog" },
-          { name: post.title, url: `https://www.alexfischman.dev/blog/${post.slug}` }
+          { name: "Home", url: pageUrl('/') },
+          { name: "Writing", url: pageUrl('/blog') },
+          { name: post.title, url: pageUrl(`/blog/${post.slug}`) }
         ]}
       />
       <ArticleStructuredData
@@ -44,10 +45,10 @@ export default function BlogPostPage({ post, isNew, older }: BlogPostPageProps) 
         datePublished={post.date}
         author={{
           name: "Alex Fischman",
-          url: "https://www.alexfischman.dev"
+          url: pageUrl('/')
         }}
         image={post.ogImage || shareCardImage((post.draft ? SITE_CARDS.home : postCard(post)).key)}
-        url={`https://www.alexfischman.dev/blog/${post.slug}`}
+        url={pageUrl(`/blog/${post.slug}`)}
         keywords={post.tags || []}
       />
       <BlogPost post={post} isNew={isNew} />

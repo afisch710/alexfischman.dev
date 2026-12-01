@@ -31,7 +31,7 @@ export default function About() {
                 title={aboutData.title}
                 description={aboutData.description}
                 card={SITE_CARDS.about}
-                ogUrl="https://www.alexfischman.dev/about"
+                path="/about"
                 keywords="Alex Fischman, about, founder, Smarter Weather, software engineer, Microsoft, Phone Link for iPhone, University of Iowa"
             />
             <Stream>

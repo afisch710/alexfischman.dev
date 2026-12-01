@@ -86,14 +86,6 @@ export function WebsiteStructuredData({
       "@type": "Person",
       "name": author.name,
       "url": author.url
-    },
-    "potentialAction": {
-      "@type": "SearchAction",
-      "target": {
-        "@type": "EntryPoint",
-        "urlTemplate": "https://www.alexfischman.dev/search?q={search_term_string}"
-      },
-      "query-input": "required name=search_term_string"
     }
   };
 
