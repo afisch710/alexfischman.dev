@@ -1,9 +1,9 @@
 ---
-title: "One year, 5,356 pull requests"
+title: "A year of building with Opus"
 date: "2026-12-02T15:00:00Z"
-description: "Opus 4.5 came out a year ago. Here's what a year of building Smarter Weather alone with AI coding agents did to my output, and what it cost."
+description: "Opus 4.5 came out a year ago. Here's what a year of building Smarter Weather with AI agents did to my output, how I got myself out of the critical path, and what it cost."
 tags: ["ai", "agents", "claude-code", "opus", "smarter-weather", "year-in-review", "founder"]
-draft: true
+draft: false
 featured: true
 stats:
   - value: "7.3×"
