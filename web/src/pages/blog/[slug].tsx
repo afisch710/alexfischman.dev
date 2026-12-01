@@ -49,7 +49,7 @@ export default function BlogPostPage({ post, isNew, older }: BlogPostPageProps) 
         url={`https://www.alexfischman.dev/blog/${post.slug}`}
         keywords={post.tags || []}
       />
-      <PageLayout current="writing" tall={post.title.length > 56} hero={<h1 className="af-title">{post.title}</h1>}>
+      <PageLayout current="writing" tall={post.title.length > 56} headerTitle={post.title} hero={<h1 className="af-title">{post.title}</h1>}>
         <BlogPost post={post} isNew={isNew} />
         <Stream>
           {older.map((p) => <PostEntry key={p.slug} post={p} />)}
