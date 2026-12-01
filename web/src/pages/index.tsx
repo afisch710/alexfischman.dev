@@ -11,6 +11,8 @@ import type { Layout } from '@/components/layout/PageLayout';
 import { Entry, Now, Section, Stream } from '@/components/af/Entry';
 import Feature from '@/components/af/Feature';
 import SkyPicker from '@/components/af/SkyPicker';
+import Spotlight from '@/components/af/Spotlight';
+import GithubCalendar from '@/components/github/GithubCalendar';
 import { site } from '@/lib/site';
 
 interface Role {
@@ -22,10 +24,15 @@ interface Role {
     more?: { label: string; href: string };
 }
 
-// Only a post marked `featured: true` appears on Home (the large slot and the hero pill); every post is under Writing.
+// Only a post marked `featured: true` appears on Home (the large slot and the hero chip); every post is under Writing.
 const featuredOf = (posts: Post[]) => posts.find((post) => post.featured);
 
-export default function Home({ posts }: { posts: Post[] }) {
+// A featured post is "New" on Home for 30 days from its date, as of the build (the site rebuilds nightly).
+const NEW_DAYS = 30;
+
+type Props = { posts: Post[]; fresh: boolean };
+
+export default function Home({ posts }: Props) {
     const featured = featuredOf(posts);
     const roles: Role[] = aboutData.roles;
 
@@ -68,6 +75,7 @@ export default function Home({ posts }: { posts: Post[] }) {
                 includeSearchAction={true}
             />
             <Stream>
+                <GithubCalendar />
                 <Entry lead when={<Now>Now</Now>}>
                     <div className="af-entry-body">
                         <p className="af-lead">{aboutData.now}</p>
@@ -107,17 +115,16 @@ export default function Home({ posts }: { posts: Post[] }) {
     );
 }
 
-Home.layout = ({ posts }: { posts: Post[] }): Layout => {
+Home.layout = ({ posts, fresh }: Props): Layout => {
     const featured = featuredOf(posts);
     return {
         home: true,
         hero: (
             <>
+                {featured && <Spotlight post={featured} fresh={fresh} />}
                 <h1 className="af-display">{aboutData.headline}</h1>
                 <div className="af-hero-foot">
-                    {featured
-                        ? <Link className="af-pill" href={`/blog/${featured.slug}/`}>Read the latest post</Link>
-                        : <Link className="af-pill" href="/experience/">See my work</Link>}
+                    <Link className="af-pill" href="/experience/">See my work</Link>
                     <SkyPicker />
                 </div>
             </>
@@ -125,7 +132,9 @@ Home.layout = ({ posts }: { posts: Post[] }): Layout => {
     };
 };
 
-export const getStaticProps: GetStaticProps<{ posts: Post[] }> = async () => {
-    const posts: Post[] = postsData;
-    return { props: { posts: posts.filter(post => !post.draft).map(post => ({ ...post, body: '' })) } };
+export const getStaticProps: GetStaticProps<Props> = async () => {
+    const posts: Post[] = postsData.filter(post => !post.draft);
+    const featured = featuredOf(posts);
+    const fresh = !!featured && Date.now() - Date.parse(featured.date) < NEW_DAYS * 86400000;
+    return { props: { posts: posts.map(post => ({ ...post, body: '' })), fresh } };
 };

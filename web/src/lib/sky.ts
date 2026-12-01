@@ -8,11 +8,12 @@ export const THEME_KEY = "theme";
 
 // Runs in <head> before first paint: sets data-theme (stored choice, else the system preference) and its af-dark class
 // (the live sky reads the class), and data-scene (the visitor's local date, counted from 2026-11-25) on <html>, also kept
-// as data-scene-today. A ?sky=<scene> in the URL then shows that scene instead, as a pick.
+// as data-scene-today. A ?sky=<scene> in the URL then shows that scene instead, as a pick. It also adds af-js, so CSS
+// can draw from the first frame what the page's scripts will take over (Home's calendar starts its dots in their cloud).
 export const headScript = `(function(){var d=document.documentElement,t=null;
 try{t=localStorage.getItem(${JSON.stringify(THEME_KEY)})}catch(e){}
 if(t!=="light"&&t!=="dark"){t=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}
-d.setAttribute("data-theme",t);d.classList.toggle("af-dark",t==="dark");
+d.setAttribute("data-theme",t);d.classList.toggle("af-dark",t==="dark");d.classList.add("af-js");
 var c=${JSON.stringify(SCENE_CYCLE)},n=new Date(),i=Math.round((Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())-Date.UTC(2026,10,25))/864e5),s=c[((i%14)+14)%14];
 d.setAttribute("data-scene",s);d.setAttribute("data-scene-today",s);
 try{var p=new URLSearchParams(location.search).get("sky");if(c.indexOf(p)>=0){d.setAttribute("data-scene",p);d.setAttribute("data-sky-src","pick")}}catch(e){}})();`;
