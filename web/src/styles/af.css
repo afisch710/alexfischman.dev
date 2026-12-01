@@ -663,14 +663,17 @@ a.af-entry-body:hover::after { transform: translateX(3px) rotate(45deg); }
 }
 @media screen and (prefers-reduced-motion: no-preference) {
   .af-gh-d { transition: opacity 0.2s var(--ease-out); }
-  .af-gh-plot.af-reveal--armed .af-gh-d::after { opacity: 0; transform: scale(0.4); }
-  .af-gh-plot.af-reveal--in .af-gh-d::after {
-    --d: calc(var(--w) / var(--weeks) * 800ms + var(--r) * 12ms);
-    transition: opacity 220ms var(--ease-out) var(--d), transform 260ms var(--ease-out) var(--d);
+  /* the wave: each week lifts and brightens for a moment, left to right over about 1.1s, once (transform and filter only) */
+  .af-gh-wave .af-gh-d:not(.af-gh-pad) {
+    --d: calc(var(--w) / var(--weeks) * 760ms + var(--r) * 14ms);
+    animation: af-gh-wave 380ms var(--ease-out) var(--d) 1;
   }
 }
 @container col (max-width: 600px) {
-  .af-gh-plot.af-reveal--in .af-gh-d::after { --d: calc((var(--w) - var(--from-phone)) / var(--weeks-phone) * 800ms + var(--r) * 12ms); }
+  .af-gh-wave .af-gh-d:not(.af-gh-pad) { --d: calc((var(--w) - var(--from-phone)) / var(--weeks-phone) * 760ms + var(--r) * 14ms); }
+}
+@keyframes af-gh-wave {
+  40% { transform: scale(1.3); filter: brightness(1.3); }
 }
 @media print {
   .af-gh-d, .af-gh-legend i { -webkit-print-color-adjust: exact; print-color-adjust: exact; }

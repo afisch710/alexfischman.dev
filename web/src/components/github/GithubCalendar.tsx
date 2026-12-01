@@ -1,15 +1,16 @@
-import React, { useId, useLayoutEffect, useRef, useState } from "react";
+import React, { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import githubProfileData from "@/data/github-profile.json";
 import { Section } from "@/components/af/Entry";
 import { CountUp } from "@/components/af/Stats";
-import { revealClass, useReveal } from "@/lib/reveal";
+import { reducedMotion } from "@/lib/reveal";
 import { site } from "@/lib/site";
 import { WEEKDAYS, longDate, monthName, readCalendar, shortDate, yearOf, type Day } from "./calendar";
 
 // Home's GitHub section: the year's total, a line on how the days add up, and a calendar of every day (a week per
 // column, Sunday at the top) shaded by which quarter of the active days its count falls in. Hover, tap or arrow keys
-// give a day's count; hovering a month's name picks out its days. The markup is always the final state; once it
-// scrolls into view (lib/reveal.ts) the days fill in week by week. On a narrow column it shows the last 26 weeks.
+// give a day's count; hovering a month's name picks out its days. The markup is always the final state: the first time
+// the calendar is in view, even on the first screen, a light wave runs once across the drawn weeks, left to right (never
+// under reduced motion). On a narrow column it shows the last 26 weeks.
 
 const cal = readCalendar(githubProfileData.contributionCalendar);
 const last = cal.days[cal.days.length - 1];
@@ -43,19 +44,35 @@ const LEVELS = [
   { name: `1–${n(cal.cuts[0])}` },
   { name: `${n(cal.cuts[0] + 1)}–${n(cal.cuts[1])}` },
   { name: `${n(cal.cuts[1] + 1)}–${n(cal.cuts[2])}` },
-  { name: `${n(cal.cuts[2] + 1)}–${n(cal.busiest.count)}` },
+  { name: `${n(cal.cuts[2] + 1)}–${n(cal.max)}` },
 ];
-
-const weekend = cal.weekends === 0 ? "none of them on a weekend" : `${n(cal.weekends)} of them on a weekend`;
 
 export default function GithubCalendar() {
   const id = useId();
-  const [plot, phase] = useReveal<HTMLDivElement>(0.3);
+  const plot = useRef<HTMLDivElement>(null);
+  const [wave, setWave] = useState(false);
   const tipRef = useRef<HTMLDivElement>(null);
   const [at, setAt] = useState<number | null>(null);
   const [month, setMonth] = useState<string | null>(null);
   const cellId = (i: number) => `${id}d${i}`;
   const labelId = (key: string) => `${id}m${key}`;
+
+  // the wave: once, the first time at least 60% of the plot is on screen (at load too), so most of it is seen
+  useEffect(() => {
+    const el = plot.current;
+    if (!el || typeof IntersectionObserver === "undefined" || reducedMotion()) return;
+    let frame = 0;
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      frame = requestAnimationFrame(() => { frame = requestAnimationFrame(() => setWave(true)); });
+    }, { threshold: 0.6 });
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, []);
 
   // place the readout over its day or month name, inside the plot's width
   useLayoutEffect(() => {
@@ -140,8 +157,7 @@ export default function GithubCalendar() {
         <CountUp value={n(cal.total)} delay={0} /> contributions in the last year
       </p>
       <p className="af-lead">
-        Active on {n(cal.active)} of the last 365 days, {weekend}. The longest streak ran {plural(cal.streak.days, "day", "days")},
-        through {longDate(cal.streak.end, endYear)}, and {longDate(cal.busiest.date, endYear)} had the most, at {n(cal.busiest.count)}.
+        Active on {n(cal.active)} of the last 365 days, including {plural(cal.weekends, "weekend day", "weekend days")}.
       </p>
       <figure className="af-chart af-gh"
         style={{ "--weeks": cal.weeks, "--weeks-phone": cal.weeks - phoneFrom, "--from-phone": phoneFrom } as React.CSSProperties}>
@@ -150,7 +166,7 @@ export default function GithubCalendar() {
           <span className="af-gh-year">{range(cal.days[0].date, last.date)}</span>
           <span className="af-gh-half">{range(phoneFirst.date, last.date)}</span>
         </p>
-        <div ref={plot} className={`af-gh-plot${revealClass(phase)}`}>
+        <div ref={plot} className={`af-gh-plot${wave ? " af-gh-wave" : ""}`}>
           <div className="af-gh-months" aria-hidden="true">
             {labels.map((l) => (
               <span

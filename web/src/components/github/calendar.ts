@@ -29,15 +29,14 @@ export interface Month {
 export interface Calendar {
   days: Day[];
   weeks: number;
-  // the highest count in each of the first three quarters of active days; level 4 runs to the busiest day
+  // the highest count in each of the first three quarters of active days; level 4 runs to `max`
   cuts: [number, number, number];
   months: Month[];
   total: number;
   // over the last 365 days
   active: number;
   weekends: number;
-  streak: { days: number; end: string };
-  busiest: Day;
+  max: number;
 }
 
 const DAY = 86400000;
@@ -95,12 +94,6 @@ export function readCalendar({ start, counts }: CalendarData): Calendar {
   }
 
   const year = days.slice(-365);
-  let run = 0;
-  let streak = { days: 0, end: start };
-  for (const d of days) {
-    run = d.count > 0 ? run + 1 : 0;
-    if (run > streak.days) streak = { days: run, end: d.date };
-  }
 
   return {
     days,
@@ -110,7 +103,6 @@ export function readCalendar({ start, counts }: CalendarData): Calendar {
     total: counts.reduce((a, c) => a + c, 0),
     active: year.filter((d) => d.count > 0).length,
     weekends: year.filter((d) => d.count > 0 && (d.dow === 0 || d.dow === 6)).length,
-    streak,
-    busiest: days.reduce((a, d) => (d.count > a.count ? d : a), days[0]),
+    max: Math.max(...counts),
   };
 }

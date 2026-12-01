@@ -125,7 +125,7 @@ This data is used by the website to display your GitHub activity and workflow st
 `contributionCalendar` is GitHub's contribution calendar for the last year: the first day's date, then one count per
 day, oldest first. It comes from the same query and token as `totalContributions`, so private contributions count the
 same way, and its counts add up to that total. Home reads it (`src/components/github/GithubCalendar.tsx`) and works out
-its figures (active days, weekend days, the longest streak, the busiest day, the shading's quartiles) at build time.
+its figures (active days, weekend days, the shading's quartiles) at build time.
 
 ## Share cards
 
