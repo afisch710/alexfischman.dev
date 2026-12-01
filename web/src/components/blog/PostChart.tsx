@@ -430,7 +430,7 @@ function XYPlot({ spec }: { spec: Columns | Line | Pair | Area }) {
 }
 
 // The pipeline: a row of steps on a wide column, a column of them on a phone. A token walks the steps while the diagram
-// is on screen, waits at the human gate, and now and then goes back from the review to the plan.
+// is on screen, waits at the human gate, and now and then goes back from the approval to the plan.
 function FlowPlot({ spec, phase }: { spec: Flow; phase: RevealPhase }) {
   const list = useRef<HTMLOListElement>(null);
   const [at, setAt] = useState(-1);
@@ -510,7 +510,7 @@ function FlowPlot({ spec, phase }: { spec: Flow; phase: RevealPhase }) {
           </li>
         ))}
         {spec.back && (
-          <li className={`af-flow-back af-a-pop${back ? " af-flow-back--on" : ""}`} style={{ ...delay(spec.steps.length * 70), ["--from" as string]: spec.back.to + 1, ["--to" as string]: spec.back.from + 2 }}>
+          <li className={`af-flow-back af-a-pop${back ? " af-flow-back--on" : ""}`} style={{ ...delay(spec.steps.length * 70), ["--from" as string]: spec.back.to + 1, ["--to" as string]: spec.back.from + 2, ["--n" as string]: spec.back.from - spec.back.to + 1 }}>
             <span>{spec.back.label}</span>
           </li>
         )}
