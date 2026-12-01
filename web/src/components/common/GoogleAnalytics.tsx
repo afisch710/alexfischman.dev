@@ -10,7 +10,9 @@ export default function GoogleAnalytics() {
 
   // Track page views on route changes
   React.useEffect(() => {
-    const handleRouteChange = (url: string) => {
+    // A shallow change (the sky picker dropping ?sky=) is the same page, not a new page view.
+    const handleRouteChange = (url: string, { shallow }: { shallow: boolean }) => {
+      if (shallow) return;
       if (typeof window !== 'undefined' && window.gtag) {
         window.gtag('config', GA_MEASUREMENT_ID, {
           page_path: url,

@@ -40,6 +40,9 @@ jobs:
         cache: 'yarn'
         cache-dependency-path: web/yarn.lock
 
+    - name: Check Sky API Handler
+      run: node web/scripts/sky-api-check.mjs
+
     - name: Install Dependencies
       run: yarn install --frozen-lockfile
       working-directory: ./web
