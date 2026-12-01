@@ -51,14 +51,6 @@ export function entryCard(entry: Experience): ShareCard {
   };
 }
 
-export function shareCardImage(key: string): string {
-  return `/og/${key}.jpg`;
-}
-
-export function shareCardVideo(key: string): string {
-  return `/og/${key}.mp4`;
-}
-
 // The card's alt text: what is written on it, then the sky.
 export function shareCardAlt(card: ShareCard): string {
   return `${card.title.replace(/\s*\n\s*/g, ' ')} — ${card.meta.join(' · ')}, over a sky of drifting cirrus clouds`;

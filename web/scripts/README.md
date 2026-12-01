@@ -152,6 +152,13 @@ plays). They are built at prebuild, in CI and CD too, and are never committed.
   that image as its preview and gets no card and no video.
 - **Tags.** `components/common/Head.tsx` takes the page's `card` and writes the image, alt and video tags.
   `SHARE_CARD_VIDEO` there turns the video tags off for every page if a platform mishandles them.
+- **Versioned URLs.** Every card URL carries `?v=<first 8 hex digits of the card's key>`, e.g.
+  `/og/home.jpg?v=616bdf90`. The generator writes the versions to `src/data/share-cards.json`, which is committed and
+  regenerated at every prebuild like `posts.json` (commit it with the change that moves it). A changed card gets a new
+  URL, so no CDN edge, Messages, LinkedIn or X can serve the old one; an unchanged card keeps its URL and stays cached.
+  `lib/shareCardUrls.ts` reads it. A card with no version fails the build under `SHARE_CARDS_REQUIRED=1` (CI and CD
+  set it on prebuild and build) and is unversioned otherwise. The key has no machine-specific parts, so a card's
+  version is the same locally, in CI and in CD.
 - **CI and CD.** Both workflows cache `public/og` and `.share-cards.json`, install ffmpeg only on a cache miss, and
   run prebuild with `SHARE_CARDS_REQUIRED=1`. The PR check uploads the cards as the `og` artifact (kept 7 days), so
   the Linux-rendered cards can be looked at before merge.

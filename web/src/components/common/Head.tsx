@@ -1,6 +1,7 @@
 import Head from 'next/head';
 import React from 'react';
-import { SITE_CARDS, shareCardAlt, shareCardImage, shareCardVideo, type ShareCard } from '@/lib/shareCards';
+import { SITE_CARDS, shareCardAlt, type ShareCard } from '@/lib/shareCards';
+import { shareCardImage, shareCardVideo } from '@/lib/shareCardUrls';
 
 const SITE = 'https://www.alexfischman.dev';
 // Rollback switch: false drops the five og:video tags and leaves every card's still image.

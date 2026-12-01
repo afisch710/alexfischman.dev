@@ -2,6 +2,8 @@
 // Runs at prebuild. A card is regenerated only when its key (its text and every input that draws it) changes.
 // The text layer is drawn in system Chrome from share-card/card.html; ffmpeg composites it over share-card/sky-cirrus.mp4.
 // The cards' text comes from src/lib/shareCards.ts, which Head.tsx also reads.
+// Each card's URL carries a version, the first 8 hex digits of its key, written to src/data/share-cards.json (committed,
+// regenerated at every prebuild like posts.json) so a changed card gets a new URL and is never served stale.
 // Outputs go to public/og/ and keys to .share-cards.json, both gitignored; work files go to .share-cards-tmp/ (same
 // filesystem as public/og/, outside public/ so the export never ships them), removed when the run ends.
 // Exit codes: when cards are stale and ffmpeg or Chrome is missing, it prints "share cards skipped" and exits 0, or 1
@@ -34,9 +36,10 @@ const fontFiles = path.join(web, 'node_modules', '@fontsource-variable', 'inter'
 const font = path.join(fontFiles, 'inter-latin-opsz-normal.woff2');
 const fontExt = path.join(fontFiles, 'inter-latin-ext-opsz-normal.woff2');
 const mark = path.join(web, 'public', 'af-navy.svg');
+const versionsFile = path.join(web, 'src', 'data', 'share-cards.json');
 
-const videoArgs = (text: string, out: string) => [
-  '-hide_banner', '-loglevel', 'error', '-y', '-i', sky, '-i', text,
+const videoArgs = (skyPath: string, text: string, out: string) => [
+  '-hide_banner', '-loglevel', 'error', '-y', '-i', skyPath, '-i', text,
   // The text layer is converted to the sky's BT.709 limited range explicitly, so the video's colors match the still's.
   '-filter_complex',
   '[1:v]scale=out_color_matrix=bt709:out_range=tv,format=yuva420p[t];[0:v][t]overlay=format=yuv420,format=yuv420p[v]',
@@ -45,8 +48,8 @@ const videoArgs = (text: string, out: string) => [
   '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv',
   '-movflags', '+faststart', '-an', out,
 ];
-const stillArgs = (text: string, out: string) => [
-  '-hide_banner', '-loglevel', 'error', '-y', '-i', sky, '-i', text,
+const stillArgs = (skyPath: string, text: string, out: string) => [
+  '-hide_banner', '-loglevel', 'error', '-y', '-i', skyPath, '-i', text,
   '-filter_complex',
   '[0:v]trim=end_frame=1,scale=in_range=tv:out_range=pc:in_color_matrix=bt709,format=gbrp[b];[1:v]format=gbrap[t];[b][t]overlay=format=gbrp,format=yuvj444p[v]',
   '-map', '[v]', '-frames:v', '1', '-q:v', '2', out,
@@ -110,12 +113,18 @@ async function main(): Promise<number> {
   const required = process.env.SHARE_CARDS_REQUIRED === '1';
   const all = cards();
 
-  // Every input that draws a card is part of its key.
+  // Every input that draws a card is part of its key, and nothing that depends on the machine (no absolute paths), so
+  // the same card has the same key, and URL version, locally, in CI and in CD.
   const inputs = sha256(
     fs.readFileSync(template), fs.readFileSync(font), fs.readFileSync(fontExt), fs.readFileSync(mark), fs.readFileSync(sky),
-    fs.readFileSync(__filename), JSON.stringify([videoArgs('TEXT', 'OUT'), stillArgs('TEXT', 'OUT')]),
+    fs.readFileSync(__filename), JSON.stringify([videoArgs('SKY', 'TEXT', 'OUT'), stillArgs('SKY', 'TEXT', 'OUT')]),
   );
   const keyOf = (c: Card) => sha256(inputs, JSON.stringify(c));
+
+  // The URL versions, written whether or not the cards themselves are rendered in this run.
+  const versions = JSON.stringify(Object.fromEntries(all.map((c) => [c.key, keyOf(c).slice(0, 8)])), null, 2) + '\n';
+  const before = fs.existsSync(versionsFile) ? fs.readFileSync(versionsFile, 'utf8') : '';
+  if (versions !== before) fs.writeFileSync(versionsFile, versions);
   const fileOf = (c: Card, ext: string) => path.join(outDir, `${c.key}.${ext}`);
 
   // Remove outputs that belong to no card.
@@ -185,8 +194,8 @@ async function main(): Promise<number> {
 
       const mp4 = path.join(tmp, 'card.mp4');
       const jpg = path.join(tmp, 'card.jpg');
-      ffmpeg(videoArgs(text, mp4));
-      ffmpeg(stillArgs(text, jpg));
+      ffmpeg(videoArgs(sky, text, mp4));
+      ffmpeg(stillArgs(sky, text, jpg));
       const over = [
         fs.statSync(mp4).size > MAX_MP4 && `${c.key}.mp4 is ${fs.statSync(mp4).size} bytes, over ${MAX_MP4}`,
         fs.statSync(jpg).size > MAX_JPG && `${c.key}.jpg is ${fs.statSync(jpg).size} bytes, over ${MAX_JPG}`,
