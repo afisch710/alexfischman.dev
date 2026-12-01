@@ -17,6 +17,9 @@ export interface Day {
   count: number;
   // 0 for no contributions, else 1 to 4: which quarter of the active days it falls in
   level: number;
+  // the dot's diameter as a share of its cell: a pinpoint for no contributions, else a square-root scale of the count,
+  // capped at the 95th percentile so the busiest days don't swamp the rest
+  size: number;
 }
 
 export interface Month {
@@ -78,10 +81,12 @@ export function readCalendar({ start, counts }: CalendarData): Calendar {
   const active = counts.filter((c) => c > 0).sort((a, b) => a - b);
   const cuts = [0.25, 0.5, 0.75].map((q) => quantile(active, q) ?? 0) as [number, number, number];
   const level = (c: number) => (c <= 0 ? 0 : c <= cuts[0] ? 1 : c <= cuts[1] ? 2 : c <= cuts[2] ? 3 : 4);
+  const cap = quantile(active, 0.95) ?? 1;
+  const size = (c: number) => (c <= 0 ? 0.2 : Math.round((0.36 + 0.6 * Math.sqrt(Math.min(c, cap) / cap)) * 1000) / 1000);
 
   const days: Day[] = counts.map((count, i) => {
     const date = addDays(start, i);
-    return { i, date, dow: (offset + i) % 7, week: Math.floor((offset + i) / 7), month: date.slice(0, 7), count, level: level(count) };
+    return { i, date, dow: (offset + i) % 7, week: Math.floor((offset + i) / 7), month: date.slice(0, 7), count, level: level(count), size: size(count) };
   });
 
   const months: Month[] = [];
