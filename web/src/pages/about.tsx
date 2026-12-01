@@ -3,11 +3,12 @@ import Image from 'next/image';
 import Link from 'next/link';
 import aboutData from '@/data/about.json';
 import CustomHead from '@/components/common/Head';
+import { ALEX, ProfilePageStructuredData } from '@/components/common/StructuredData';
 import { SITE_CARDS } from '@/lib/shareCards';
 import type { Layout } from '@/components/layout/PageLayout';
 import { Entry, Section, Stream } from '@/components/af/Entry';
 import GithubProfile from '@/components/github/GithubProfile';
-import { site } from '@/lib/site';
+import { pageUrl, site } from '@/lib/site';
 
 // A paragraph's [text](href) links: a site path is a client-side Link, anything else a plain anchor.
 function linked(text: string): React.ReactNode[] {
@@ -23,7 +24,7 @@ function linked(text: string): React.ReactNode[] {
 }
 
 export default function About() {
-    const { email, linkedin, github } = aboutData.contact;
+    const { email, linkedin, github, x } = aboutData.contact;
 
     return (
         <>
@@ -34,6 +35,7 @@ export default function About() {
                 path="/about"
                 keywords="Alex Fischman, about, founder, Smarter Weather, software engineer, Microsoft, Phone Link for iPhone, University of Iowa"
             />
+            <ProfilePageStructuredData url={pageUrl('/about')} person={{ ...ALEX, jobTitle: 'Founder' }} />
             <Stream>
                 <Entry lead when={<Image className="af-headshot" src="/headshot-336.webp" alt="Alex Fischman" width={112} height={112} priority />}>
                     <div className="af-entry-body">
@@ -63,6 +65,7 @@ export default function About() {
                     <div className="af-actions">
                         <a className="af-more" href={linkedin} rel="noopener noreferrer">LinkedIn</a>
                         <a className="af-more" href={github} rel="noopener noreferrer">GitHub</a>
+                        <a className="af-more" href={x} rel="noopener noreferrer">X</a>
                     </div>
                 </Section>
             </Stream>

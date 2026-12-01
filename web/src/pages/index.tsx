@@ -5,7 +5,7 @@ import type { Post } from "../types/blog";
 import postsData from '@/data/posts.json';
 import aboutData from '@/data/about.json';
 import CustomHead from '@/components/common/Head';
-import PersonStructuredData from '@/components/common/StructuredData';
+import PersonStructuredData, { ALEX } from '@/components/common/StructuredData';
 import WebsiteStructuredData from '@/components/common/WebsiteStructuredData';
 import type { Layout } from '@/components/layout/PageLayout';
 import { Entry, Now, Section, Stream } from '@/components/af/Entry';
@@ -44,29 +44,7 @@ export default function Home({ posts }: Props) {
                 path="/"
                 keywords="Alex Fischman, Smarter Weather, founder, software engineer, Microsoft, Phone Link for iPhone, weather technology, agents"
             />
-            <PersonStructuredData
-                name="Alex Fischman"
-                jobTitle="Founder, Smarter Weather"
-                description={site.description}
-                url={pageUrl('/')}
-                image="/headshot.JPG"
-                email={site.email}
-                sameAs={[site.github, site.linkedin, site.x]}
-                worksFor={[
-                    {
-                        name: "Smarter Weather",
-                        url: site.smarterWeather
-                    }
-                ]}
-                knowsAbout={[
-                    "Software Engineering",
-                    "Full Stack Development",
-                    "Product Development",
-                    "Weather Technology",
-                    "Microsoft Technologies",
-                    "AI and Machine Learning"
-                ]}
-            />
+            <PersonStructuredData {...ALEX} />
             <WebsiteStructuredData
                 name="Alex Fischman"
                 description="Alex Fischman's site: building Smarter Weather, writing and work."
