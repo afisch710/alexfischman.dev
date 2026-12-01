@@ -8,14 +8,19 @@ import "./globals.css";
 import type { AppProps } from "next/app";
 import { inter } from "@/lib/fonts";
 import GoogleAnalytics from "@/components/common/GoogleAnalytics";
+import PageLayout, { type WithLayout } from "@/components/layout/PageLayout";
 import { site } from "@/lib/site";
+import { usePageTransitions } from "@/lib/pageTransition";
 
 // Lazy load PrivacyModal since it's only shown on user interaction
 const PrivacyModal = dynamic(() => import("@/components/common/PrivacyModal"), {
   ssr: false
 });
 
-export default function App({ Component, pageProps }: AppProps) {
+export default function App({ Component, pageProps, router }: AppProps) {
+  usePageTransitions();
+  const layout = (Component as WithLayout).layout?.(pageProps);
+  const page = <Component {...pageProps} />;
   return (
     <>
       <style jsx global>{`
@@ -33,7 +38,7 @@ export default function App({ Component, pageProps }: AppProps) {
       </Head>
       <GoogleAnalytics />
       <PrivacyModal />
-      <Component {...pageProps} />
+      {layout ? <PageLayout route={router.route} layout={layout}>{page}</PageLayout> : page}
     </>
   );
 }

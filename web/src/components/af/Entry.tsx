@@ -42,7 +42,7 @@ export function PostEntry({ post, isNew = false }: { post: Post; isNew?: boolean
   return (
     <Entry when={<><span>{monthYear(post.date)}</span>{isNew && <Now>New</Now>}</>}>
       <Link className="af-entry-body" href={`/blog/${post.slug}/`}>
-        <span className="af-entry-title">{post.title}</span>
+        <span className="af-entry-title" data-af-morph={`/blog/${post.slug}/`}>{post.title}</span>
         <span className="af-entry-dek">{post.description}</span>
       </Link>
     </Entry>

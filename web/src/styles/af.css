@@ -193,7 +193,9 @@
   content: ""; position: absolute; left: 0; right: 0; bottom: 8px; height: 1.5px;
   background: currentColor; transform: scaleX(0); transform-origin: 0 50%; transition: transform 0.16s var(--ease-out);
 }
-.af-nav a:hover::after, .af-nav a[aria-current="page"]::after { transform: scaleX(1); }
+.af-nav a:hover::after { transform: scaleX(1); }
+/* the current page's underline is its own element, so a page transition can slide it from item to item */
+.af-nav-bar { position: absolute; left: 0; right: 0; bottom: 8px; height: 1.5px; background: currentColor; pointer-events: none; }
 /* ---- the header title and reading line, on a post or a work entry (Header.tsx). As the hero title fades, a small copy rises
    into the header's middle; the hero is mostly gone by 30% of the sky's collapse and the copy starts at 40%, so the two read
    as one title moving. It shows from 960px, where the space between the name and the nav holds about 420px of title at the
@@ -618,3 +620,49 @@ a.af-entry-body:hover::after { transform: translateX(3px) rotate(45deg); }
   text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px;
 }
 .af-share:hover { text-decoration-thickness: 2px; }
+
+/* ---- page transitions (lib/pageTransition.ts). While one runs, <html> has af-vt and af-vt-fwd or af-vt-back. The header,
+   the sky, the hero copy and the nav underline are parts of their own; a post's or an entry's title morphs between the list
+   and its page; the rest of the page is the root, which crossfades. Without the API, without JavaScript and under reduced
+   motion none of this applies ---- */
+:root { --af-vt: 280ms; --af-vt-ease: cubic-bezier(0.2, 0, 0, 1); }
+html.af-vt .af-hdr { view-transition-name: af-hdr; }
+html.af-vt .af-win { view-transition-name: af-sky; }
+html.af-vt .af-hero { view-transition-name: af-hero; }
+html.af-vt .af-nav-bar { view-transition-name: af-nav-bar; }
+[data-af-morph] { view-transition-class: af-morph; justify-self: start; }
+/* while the sky's edge moves to the new page's, it is drawn by its window's height with the scroll mapping held off,
+   which at either end draws what the mapping draws */
+html.af-vt-sky .af-root .af-win, html.af-vt-sky .af-root .af-pic { animation: none !important; transform: none !important; }
+
+::view-transition { pointer-events: none; }
+::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) {
+  animation-duration: var(--af-vt); animation-timing-function: var(--af-vt-ease); animation-fill-mode: both;
+}
+/* the rest of the page: the old fades out as the new fades in, rising 8px; on a Back the new settles from above */
+::view-transition-old(root) { animation-name: af-vt-out; }
+::view-transition-new(root) { animation-name: af-vt-in; }
+html.af-vt-back::view-transition-new(root) { animation-name: af-vt-in-back; }
+@keyframes af-vt-out { to { opacity: 0; } }
+@keyframes af-vt-fade-in { from { opacity: 0; } }
+@keyframes af-vt-in { from { opacity: 0; transform: translateY(8px); } }
+@keyframes af-vt-in-back { from { opacity: 0; transform: translateY(-8px); } }
+/* the sky is its live window throughout: the old picture of it is never shown, and the group follows the window */
+::view-transition-group(af-sky), ::view-transition-new(af-sky) { animation: none; }
+::view-transition-old(af-sky) { animation: none; opacity: 0; }
+/* the hero copy rides the sky's edge: both copies sit on the group's foot, the old gone before the new fades in */
+::view-transition-group(af-hero) { animation: none; }
+::view-transition-old(af-hero), ::view-transition-new(af-hero) { inset-block: auto 0; }
+::view-transition-old(af-hero) { animation-name: af-vt-out; animation-duration: calc(var(--af-vt) * 0.5); }
+::view-transition-new(af-hero) { animation-name: af-vt-fade-in; animation-delay: calc(var(--af-vt) * 0.35); animation-duration: calc(var(--af-vt) * 0.65); }
+/* a title in flight passes over the sky and under the header. Its two pictures keep their own size and are scaled by the
+   ratio of the two titles' type sizes (--af-morph, set for the transition), so the text grows or shrinks as type rather
+   than stretching to the other title's box, which differs when the two wrap differently */
+::view-transition-group(*.af-morph) { z-index: 1; overflow: visible; }
+::view-transition-old(*.af-morph), ::view-transition-new(*.af-morph) { width: auto; height: auto; transform-origin: 0 0; }
+::view-transition-old(*.af-morph) { animation-name: af-vt-morph-out; }
+::view-transition-new(*.af-morph) { animation-name: af-vt-morph-in; }
+/* a short crossfade early in the move: where the two wrap differently, the old line's tail is gone before it trails */
+@keyframes af-vt-morph-out { 35% { opacity: 0; } to { opacity: 0; transform: scale(var(--af-morph, 1)); } }
+@keyframes af-vt-morph-in { from { opacity: 0; transform: scale(calc(1 / var(--af-morph, 1))); } 15% { opacity: 0; } 50% { opacity: 1; } }
+::view-transition-group(af-hdr), ::view-transition-group(af-nav-bar) { z-index: 2; }
