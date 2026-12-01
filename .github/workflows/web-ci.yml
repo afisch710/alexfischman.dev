@@ -59,6 +59,7 @@ jobs:
 
     - name: Restore Share Cards
       id: share-cards
+      if: false  # TEMP: force a full card rebuild with the new ffmpeg; reverted before merge
       uses: actions/cache@v4
       with:
         path: |
