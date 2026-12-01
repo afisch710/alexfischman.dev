@@ -3,7 +3,7 @@ title: "A year of building with Opus"
 date: "2026-12-02T15:00:00Z"
 description: "Opus 4.5 came out a year ago. Here's what a year of building Smarter Weather with AI agents did to my output, how I removed myself from the critical path, and what it cost."
 tags: ["ai", "agents", "claude-code", "opus", "smarter-weather", "year-in-review", "founder"]
-draft: false
+draft: true
 featured: true
 toc: true
 stats:
