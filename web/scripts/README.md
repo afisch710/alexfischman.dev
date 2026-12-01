@@ -120,8 +120,8 @@ This data is used by the website to display your GitHub activity and workflow st
 ## Share cards
 
 Every page's link preview is a card: the page's title over the site's own sky. Each card is a 1200x630 JPEG
-(`og:image`, the one LinkedIn, X, Slack and WhatsApp show) and an 8-second looping MP4 (`og:video`, which Messages
-plays). They are built at prebuild, in CI and CD too, and are never committed.
+(`og:image`, the preview every app shows) and an 8-second looping MP4. The MP4 is built and uploaded but not linked:
+`og:video` is off (see Tags). They are built at prebuild, in CI and CD too, and are never committed.
 
 - **Generator.** `generate-share-cards.ts` runs last in `yarn prebuild` (or on its own: `yarn share-cards`). For each
   card it draws a transparent text layer in Google Chrome from `share-card/card.html`, then composites it over
@@ -151,7 +151,8 @@ plays). They are built at prebuild, in CI and CD too, and are never committed.
 - **Own image.** A post with `thumbnail: /some-image.png` in its front matter (or a work entry with `ogImage`) keeps
   that image as its preview and gets no card and no video.
 - **Tags.** `components/common/Head.tsx` takes the page's `card` and writes the image, alt and video tags.
-  `SHARE_CARD_VIDEO` there turns the video tags off for every page if a platform mishandles them.
+  `SHARE_CARD_VIDEO` there switches the `og:video` tags. It is off: in Messages a tap on a video preview opens the
+  video player instead of the link, while a tap on an image opens the link.
 - **Versioned URLs.** Every card URL carries `?v=<first 8 hex digits of the card's key>`, e.g.
   `/og/home.jpg?v=616bdf90`. The generator writes the versions to `src/data/share-cards.json`, which is committed and
   regenerated at every prebuild like `posts.json` (commit it with the change that moves it). A changed card gets a new
