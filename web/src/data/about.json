@@ -2,7 +2,7 @@
   "title": "About | Alex Fischman",
   "description": "Alex Fischman is the founder of Smarter Weather. Before that, ten years at Microsoft, building the prototypes that won approval for Phone Link for iPhone.",
   "headline": "Building Smarter Weather.",
-  "now": "I'm the founder of Smarter Weather, which turns the forecast into advice people and organizations can act on: a free weather app, an AI weather agent in research preview, and a developer platform built for AI agents. Before that I spent ten years at Microsoft, where I built the prototypes that won approval for Phone Link for iPhone, then led its core feature crews, bringing iMessage and calls from the iPhone to millions of Windows users. I write here about building software, and a company, with AI agents.",
+  "now": "I'm the founder of Smarter Weather, which turns the forecast into advice people and organizations can act on: a free weather app, an AI weather agent in research preview, and a developer platform built for AI agents. Before that I spent ten years at Microsoft, where I built the prototypes that won approval for Phone Link for iPhone, then led its core feature crews. It brings iMessage, calls and notifications from the iPhone to millions of Windows users. I write here about building software, and a company, with AI agents.",
   "lead": "I'm Alex, the founder of Smarter Weather, which turns the forecast into advice people and organizations can act on. I've worked on it full time since June 2025, by myself, with AI coding agents writing the code. Before that I spent ten years at Microsoft, where I built the prototypes that won approval for Phone Link for iPhone, then led its core feature crews.",
   "sections": [
     {
@@ -49,7 +49,7 @@
       "label": "Outside work",
       "paragraphs": [
         "I grew up just outside of Chicago, where I played sports year-round and spent a lot of time staring at the sky. Athletics taught me how to compete and how to commit to hard work, and those lessons have stuck with me. Sports also gave me a perspective I lean on for confidence and motivation: once you've survived dozens of hundred-yard sprints at the end of every high school football practice, many challenges suddenly seem more achievable.",
-        "I love the weather. I check it every day, and when a thunderstorm or a snowstorm rolls in, I watch it from the window. I'm also a little obsessed with it as a problem, where math and science meet big data and machine learning. In 2021 that turned into a side project, a decoder for raw radar data, and that code is where [Smarter Weather's radar](/experience/map-and-sky/) began."
+        "I love the weather and check it every day, and I watch thunderstorms and snowstorms from the window. The problem behind it has me hooked too. It's where math and science meet big data and machine learning, and I'm working out how to put AI to use on it and build a business around it. In 2021 it turned into a side project, a decoder for raw radar data, and that code is where [Smarter Weather's radar](/experience/map-and-sky/) began."
       ]
     }
   ],

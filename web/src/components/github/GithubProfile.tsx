@@ -21,7 +21,7 @@ export default function GithubProfile() {
     return (
         <>
             <p className="af-body">
-                That is how one person shows up as {n(total)} contributions on GitHub in a year. Agents work under my account, so their commits and pull requests are counted as mine. My part is deciding what to build and approving each plan before any code exists.
+                That is how one person shows up as {n(total)} contributions on GitHub in a year. Agents open pull requests under my account, so their work is counted as mine. My part is deciding what to build and approving each plan before any code exists.
             </p>
             <Stats
                 stats={[
