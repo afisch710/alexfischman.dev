@@ -13,7 +13,7 @@ export default function Feature({ post }: { post: Post }) {
     <Entry lead when={<><span>{monthYear(post.date)}</span><Now>New</Now></>}>
       <div className="af-entry-body">
         <div className="af-feature-head">
-          <h2 className="af-title"><Link className="af-feature-title" href={href}>{post.title}</Link></h2>
+          <h2 className="af-title" data-af-morph={href}><Link className="af-feature-title" href={href}>{post.title}</Link></h2>
           <p className="af-body af-quiet">{post.description}</p>
         </div>
         {post.figure && (

@@ -20,7 +20,7 @@ const month = (key: string, style: 'short' | 'long' = 'short') =>
 
 const n = (v: number) => v.toLocaleString('en-US');
 
-// Public GitHub activity for the last twelve months: a column chart, its numbers, the counts and the languages.
+// GitHub activity for the last twelve months: a column chart, its numbers, the counts and the languages.
 export default function GithubProfile() {
     const data = githubProfileData as GitHubProfileData;
     const months = Object.entries(data.monthlyContributions).slice(-12);
@@ -42,7 +42,7 @@ export default function GithubProfile() {
     return (
         <>
             <p className="af-body">
-                {n(data.totalContributions)} public contributions on GitHub in the last year. Microsoft work is not included.
+                {n(data.totalContributions)} contributions on GitHub in the last year, counting private repositories. Microsoft work is not included.
             </p>
             {months.length > 0 && (
                 <figure className="af-chart">

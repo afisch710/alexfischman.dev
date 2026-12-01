@@ -29,6 +29,9 @@ const nextConfig = {
   experimental: {
     // Remove esmExternals which is webpack-specific
     // esmExternals: true,
+    // Back restores the page's scroll position when the page renders, not on the page being left (a page transition
+    // captures that page as it was)
+    scrollRestoration: true,
   },
 };
 
