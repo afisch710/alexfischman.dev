@@ -15,7 +15,8 @@ export function useReveal<T extends Element>(threshold = 0.25) {
   useEffect(() => {
     const el = ref.current;
     if (!el || typeof IntersectionObserver === "undefined" || reducedMotion()) return;
-    if (el.getBoundingClientRect().bottom < 0) return;
+    // anything already on screen (or scrolled past) stays idle, in its final state: arming it would hide it for a frame
+    if (el.getBoundingClientRect().top < window.innerHeight) return;
     setPhase("armed");
     let frame = 0;
     const io = new IntersectionObserver(([e]) => {

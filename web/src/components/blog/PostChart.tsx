@@ -141,9 +141,12 @@ interface Readout {
   rows: { tone?: Tone; value: string; name: string }[];
 }
 
+// .af-tip's max-width in af.css: the readout is clamped by its widest, so it never runs past the plot
+const TIP_MAX = 200;
+
 function Tip({ tip, width }: { tip: Readout | null; width: number }) {
   if (!tip) return null;
-  const left = Math.max(0, Math.min(tip.left, width - 190));
+  const left = Math.max(0, Math.min(tip.left, width - TIP_MAX));
   return (
     <div className="af-tip" style={{ left, top: tip.top }} aria-hidden="true">
       <span className="af-tip-head">{tip.head}</span>
@@ -177,7 +180,7 @@ function HeatPlot({ spec }: { spec: Heat }) {
   const top = spec.band ? 30 : 8;
   const block = labelH + rowH + 6;
   const height = top + spec.rows.length * block + 22;
-  const max = Math.max(...spec.rows.flatMap((r) => r.values));
+  const max = Math.max(...spec.rows.flatMap((r) => r.values)) || 1;
   const cx = (i: number) => px(i * (cell + gap));
   const pick = (e: React.PointerEvent<SVGSVGElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
@@ -266,7 +269,7 @@ function XYPlot({ spec }: { spec: Columns | Line | Pair | Area }) {
     return px(padT + plotH * (1 - Math.max(0, Math.min(1, t))));
   };
   const band = plotW / n;
-  const sx = spec.type === "columns" ? (i: number) => px(padL + band * (i + 0.5)) : (i: number) => px(padL + (plotW * i) / (n - 1));
+  const sx = spec.type === "columns" ? (i: number) => px(padL + band * (i + 0.5)) : (i: number) => px(n > 1 ? padL + (plotW * i) / (n - 1) : padL + plotW / 2);
   const pick = (e: React.PointerEvent<SVGSVGElement>) => {
     const x = e.clientX - e.currentTarget.getBoundingClientRect().left;
     const i = spec.type === "columns" ? Math.floor((x - padL) / band) : Math.round(((x - padL) / plotW) * (n - 1));
@@ -354,11 +357,11 @@ function XYPlot({ spec }: { spec: Columns | Line | Pair | Area }) {
               const to = k + 1 < spec.phases.length ? spec.phases[k + 1][0] : n - 1;
               const lo = Math.max(0, from - 1);
               const pts = spec.values.slice(lo, to + 1).map((v, j) => [sx(lo + j), sy(v)] as [number, number]);
-              return <path key={tone} d={linePath(pts)} pathLength={1} className="af-a-draw"
+              return <path key={k} d={linePath(pts)} pathLength={1} className="af-a-draw"
                 style={{ fill: "none", stroke: TONE[tone], strokeWidth: 2, strokeLinejoin: "round", strokeLinecap: "round",
                   ...delay(lag(lo)), ["--t" as string]: `${Math.max(120, lag(to) - lag(lo))}ms` }} />;
             })}
-            {spec.values.map((v, i) => (plotW / (n - 1) >= 24 || at === i || (spec.labels ?? []).includes(i)) && (
+            {spec.values.map((v, i) => (plotW / Math.max(1, n - 1) >= 24 || at === i || (spec.labels ?? []).includes(i)) && (
               <circle key={i} cx={sx(i)} cy={sy(v)} r={at === i ? 5 : 4} className="af-a-pop"
                 style={{ fill: TONE[toneAt(spec.phases, i)], stroke: "var(--page)", strokeWidth: 2, ...delay(lag(i) + 120) }} />
             ))}
@@ -382,7 +385,8 @@ function XYPlot({ spec }: { spec: Columns | Line | Pair | Area }) {
                   style={{ fill: "none", stroke: TONE[s.tone], strokeWidth: 2, strokeLinejoin: "round", strokeLinecap: "round", ...delay(k * 120), ["--t" as string]: "800ms" }} />
               ))}
               {[a, b].map((s, k) => {
-                const y = ends[k] + (ends[k] <= ends[1 - k] ? -apart : apart);
+                const above = ends[k] < ends[1 - k] || (ends[k] === ends[1 - k] && k === 0);
+                const y = ends[k] + (above ? -apart : apart);
                 return (
                   <g key={s.name} className="af-a-pop" style={delay(900)}>
                     <circle cx={sx(n - 1)} cy={ends[k]} r={4} style={{ fill: TONE[s.tone], stroke: "var(--page)", strokeWidth: 2 }} />

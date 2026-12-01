@@ -289,7 +289,11 @@ a.af-entry-body:hover::after { transform: translateX(3px) rotate(45deg); }
 /* ---- stats: a ruled row of figures ---- */
 .af-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 0 var(--block); width: 100%; max-width: var(--measure-wide); margin: 0; border-top: 1px solid var(--hairline); }
 .af-stat { display: grid; align-content: start; gap: 2px; padding: 14px 0 0; min-width: 0; }
-.af-stat-v { font-size: clamp(24px, 2.9vw, 42px); font-weight: 500; letter-spacing: -0.032em; line-height: 1.14; font-variant-numeric: tabular-nums; }
+.af-stat-v { position: relative; font-size: clamp(24px, 2.9vw, 42px); font-weight: 500; letter-spacing: -0.032em; line-height: 1.14; font-variant-numeric: tabular-nums; }
+/* while a figure counts up, its real text stays in place (found by find-in-page, read by screen readers) and the count is drawn over it */
+.af-stat-v--counting { color: transparent; }
+.af-stat-count { position: absolute; left: 0; top: 0; color: var(--ink); white-space: nowrap; }
+@media print { .af-stat-v--counting { color: inherit; } .af-stat-count { display: none; } }
 .af-stat-k { font-size: 14px; font-weight: 500; letter-spacing: -0.005em; }
 .af-stat-was { font-size: 14px; color: var(--muted); }
 @media (max-width: 560px) {
@@ -431,7 +435,7 @@ a.af-entry-body:hover::after { transform: translateX(3px) rotate(45deg); }
 
 /* entrances: a figure is "armed" only while it is still ahead of the reader (lib/reveal.ts), and plays once.
    Transform, opacity and stroke dash only; without JavaScript or under reduced motion nothing here applies */
-@media (prefers-reduced-motion: no-preference) {
+@media screen and (prefers-reduced-motion: no-preference) {
   .af-reveal :is(.af-a-grow, .af-a-rise) { transform-box: fill-box; transform-origin: 50% 100%; }
   .af-reveal .af-a-pop { transform-box: fill-box; transform-origin: 50% 50%; }
   .af-reveal--armed :is(.af-a-grow, .af-a-rise) { transform: scaleY(0); }
@@ -440,7 +444,8 @@ a.af-entry-body:hover::after { transform: translateX(3px) rotate(45deg); }
   .af-reveal--armed .af-a-draw { stroke-dasharray: 1 1; stroke-dashoffset: 1; }
   .af-reveal--in .af-a-grow { transition: transform 650ms var(--ease-out) var(--d, 0ms); }
   .af-reveal--in .af-a-rise { transition: transform 850ms var(--ease-out); }
-  .af-reveal--in .af-a-pop { transition: opacity 400ms var(--ease-out) var(--d, 0ms), transform 450ms var(--ease-out) var(--d, 0ms); }
+  /* border-color keeps the pipeline steps' own highlight fade, which this rule would otherwise replace */
+  .af-reveal--in .af-a-pop { transition: opacity 400ms var(--ease-out) var(--d, 0ms), transform 450ms var(--ease-out) var(--d, 0ms), border-color 0.3s var(--ease-out); }
   .af-reveal--in .af-a-fade { transition: opacity 500ms var(--ease-out) var(--d, 0ms); }
   .af-reveal--in .af-a-draw { stroke-dasharray: 1 1; stroke-dashoffset: 0; transition: stroke-dashoffset var(--t, 800ms) linear var(--d, 0ms); }
 }
