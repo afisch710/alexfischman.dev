@@ -38,8 +38,11 @@ html, body { margin: 0; background: transparent; }
 .title.clamp { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
 .meta { font-size: 32px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .meta span { font-weight: 400; color: #475569; }
+/* never painted: a fixed headline at the title's settings, measured to prove Inter's display optical size is in use */
+.probe { position: absolute; left: 0; top: 0; visibility: hidden; white-space: nowrap; font-size: 100px; font-weight: 500; letter-spacing: -0.042em; }
 </style>
 <div class="card">
+  <span class="probe">Smarter Weather.</span>
   <div class="rise"></div>
   <div class="mark"><img src="__MARK__" alt=""><span>alexfischman.dev</span><span class="sec"></span></div>
   <div class="copy"><div class="title"></div><div class="meta"></div></div>
@@ -80,6 +83,7 @@ window.renderCard = async ({ section, title, meta }) => {
   q('.card').classList.toggle('tall', lines >= 3);
   await document.fonts.ready;
   const loaded = [...document.fonts].some((f) => f.family.replace(/"/g, '') === 'Inter' && f.status === 'loaded');
-  return { size, lines, font: loaded && document.fonts.check('500 100px Inter', text) && document.fonts.check('400 32px Inter', text) };
+  const probe = q('.probe').getBoundingClientRect().width;
+  return { size, lines, probe, font: loaded && document.fonts.check('500 100px Inter', text) && document.fonts.check('400 32px Inter', text) };
 };
 </script>

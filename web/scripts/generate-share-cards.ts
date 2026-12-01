@@ -6,7 +6,7 @@
 // filesystem as public/og/, outside public/ so the export never ships them), removed when the run ends.
 // Exit codes: when cards are stale and ffmpeg or Chrome is missing, it prints "share cards skipped" and exits 0, or 1
 // when SHARE_CARDS_REQUIRED=1 (CI and CD). Any other failure (an ffmpeg error, the font not loading, a card over its
-// byte budget) exits 1 whatever the flag.
+// byte budget, the headline not set in Inter's display optical size) exits 1 whatever the flag.
 import { createHash } from 'crypto';
 import { spawnSync } from 'child_process';
 import fs from 'fs';
@@ -18,6 +18,9 @@ import type { Experience } from '../src/types/experience';
 
 const MAX_MP4 = 1_000_000;
 const MAX_JPG = 300_000;
+// "Smarter Weather." at the title's settings (Inter 500, 100 px, -0.042em) is 706.8 px wide at Inter's display optical
+// size (what the site shows) and 767.9 px at its text size; any other face or axis setting lands outside this range.
+const PROBE_PX: [number, number] = [695, 720];
 
 const web = path.join(__dirname, '..');
 const dir = path.join(web, 'scripts', 'share-card');
@@ -171,9 +174,12 @@ async function main(): Promise<number> {
     await page.setContent(html);
     for (const c of stale) {
       const drawn = await page.evaluate((card) => (window as unknown as {
-        renderCard: (c: { section?: string; title: string; meta: string[] }) => Promise<{ size: number; lines: number; font: boolean }>;
+        renderCard: (c: { section?: string; title: string; meta: string[] }) => Promise<{ size: number; lines: number; probe: number; font: boolean }>;
       }).renderCard(card), { section: c.section, title: c.title, meta: c.meta });
       if (!drawn.font) throw new Error(`${c.key}: Inter did not load in the text layer`);
+      if (drawn.probe < PROBE_PX[0] || drawn.probe > PROBE_PX[1]) {
+        throw new Error(`${c.key}: the headline type is not Inter Display (probe ${drawn.probe.toFixed(1)} px, expected ${PROBE_PX[0]}-${PROBE_PX[1]})`);
+      }
       const text = path.join(tmp, 'text.png');
       await page.screenshot({ path: text, omitBackground: true });
 

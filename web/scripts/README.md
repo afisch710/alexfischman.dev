@@ -135,7 +135,8 @@ plays). They are built at prebuild, in CI and CD too, and are never committed.
   its previous files (with the old text), and a new page's card is missing, though the page still names it, until a
   run with both. CI and CD set `SHARE_CARDS_REQUIRED=1`, which makes that skip exit 1 and fail the check or deploy.
 - **Failures** always exit 1, with or without the flag: `src/data/posts.json` or `experience.json` unreadable, an
-  ffmpeg error, the font not loading in the text layer, or a card over its budget (each MP4 at most 1,000,000 bytes,
+  ffmpeg error, the font not loading in the text layer (or the headline not measuring as Inter's display optical
+  size, the site's headline type), or a card over its budget (each MP4 at most 1,000,000 bytes,
   each JPEG at most 300,000).
 - **Work files** go to `web/.share-cards-tmp/` (gitignored, outside `public/` so the site never ships them) and are
   removed when the run ends.
