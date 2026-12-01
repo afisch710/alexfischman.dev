@@ -59,12 +59,14 @@ jobs:
         aws-region: us-east-1
 
     - name: Deploy CloudFormation Stack
+      env:
+        SW_DEVELOPER_API_KEY: ${{ secrets.SW_DEVELOPER_API_KEY }}
       run: |
-        aws cloudformation deploy \
-          --template-file web/cloudformation.yaml \
-          --stack-name alexfischman-dev-app \
-          --capabilities CAPABILITY_IAM \
-          --no-fail-on-empty-changeset
+        params=()
+        if [ -n "$SW_DEVELOPER_API_KEY" ]; then params=(--parameter-overrides "SkyApiKey=$SW_DEVELOPER_API_KEY")
+        else echo "::warning::SW_DEVELOPER_API_KEY is not set; /api/sky keeps the key it has"; fi
+        aws cloudformation deploy --template-file web/cloudformation.yaml --stack-name alexfischman-dev-app \
+          --capabilities CAPABILITY_IAM --no-fail-on-empty-changeset "${params[@]}"
 
     - name: Get Stack Outputs
       id: stack-outputs

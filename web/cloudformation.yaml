@@ -6,6 +6,11 @@ Parameters:
     Type: String
     Description: 'The domain name for the website'
     Default: 'alexfischman.dev'
+  SkyApiKey:
+    Type: String
+    NoEcho: true
+    Description: 'Smarter Weather developer API key for /api/sky (empty: the endpoint answers unavailable)'
+    Default: ''
 
 Resources:
   WebsiteBucket:
@@ -55,17 +60,201 @@ Resources:
               HTTPPort: 80
               HTTPSPort: 443
               OriginProtocolPolicy: http-only
+          - Id: SkyApiOrigin
+            DomainName: !Select [2, !Split ['/', !GetAtt SkyApiUrl.FunctionUrl]]
+            OriginAccessControlId: !GetAtt SkyApiOac.Id
+            CustomOriginConfig:
+              HTTPSPort: 443
+              OriginProtocolPolicy: https-only
+              OriginSSLProtocols: [TLSv1.2]
         DefaultCacheBehavior:
           TargetOriginId: WebsiteOrigin
           ViewerProtocolPolicy: redirect-to-https
           CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6   # CachingOptimized
           OriginRequestPolicyId: 88a5eaf4-2fd4-4709-b370-b4c650ea3fcf  # CORS-S3Origin
+        CacheBehaviors:
+          # No origin request policy: the Host header must not reach a signed function URL.
+          - PathPattern: /api/*
+            TargetOriginId: SkyApiOrigin
+            AllowedMethods: [GET, HEAD]
+            ViewerProtocolPolicy: redirect-to-https
+            Compress: true
+            CachePolicyId: !Ref SkyApiCachePolicy
         ViewerCertificate:
           AcmCertificateArn: !ImportValue alexfischman-dev:CertificateArn
           SslSupportMethod: sni-only
           MinimumProtocolVersion: TLSv1.2_2021
+        # A 503 passes through uncached (CloudFront otherwise keeps errors 10 s), so a retry reaches the origin.
+        # A 429 (the sky function throttled) is not among the codes CloudFront caches.
+        CustomErrorResponses:
+          - ErrorCode: 503
+            ErrorCachingMinTTL: 0
         PriceClass: PriceClass_100
         HttpVersion: http2
+
+  # /api/sky: the hero's sky easter egg, backed by the Smarter Weather developer platform.
+  SkyApiRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+
+  SkyApiLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      RetentionInDays: 14
+
+  SkyApiFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      Description: 'GET /api/sky: a sky scene for a US place'
+      Runtime: nodejs24.x
+      Handler: index.handler
+      Architectures: [arm64]
+      MemorySize: 128
+      Timeout: 6
+      ReservedConcurrentExecutions: 1
+      Role: !GetAtt SkyApiRole.Arn
+      LoggingConfig:
+        LogGroup: !Ref SkyApiLogs
+      Environment:
+        Variables:
+          SMARTERWEATHER_API_KEY: !Ref SkyApiKey
+      Code:
+        ZipFile: |
+          // GET /api/sky?lat=&lon= (one decimal each) or ?q=<slug>: the sky scene for a US place.
+          // Answers only a scene id, a place name and the attribution notice.
+          const API = 'https://api.smarterweather.com/v1/weather?include=current&units=imperial';
+          const LAT = /^-?\d{1,2}\.\d$/, LON = /^-?\d{1,3}\.\d$/, Q = /^[a-z0-9]+(-[a-z0-9]+){0,7}$/;
+          const PER_HOUR = 40;
+          let hour = -1, calls = 0, blockedUntil = 0;
+
+          const num = (v) => (typeof v === 'number' ? v : NaN);
+          const COVER = { cloudy: 100, 'mostly-cloudy': 100, 'partly-cloudy': 50, clear: 0 };
+
+          // Upstream current conditions to one of the four day scenes, or null when unknown.
+          exports.sceneFor = (c) => {
+            const icon = String(c.icon || '').replace(/-(day|night)$/, '');
+            if (icon.startsWith('fog') || num(c.visibility) < 1) return 'fog';
+            if (num(c.precip_rate) > 0 || (c.precip_type && c.precip_type !== 'none') ||
+              /^(showers|rain|thunder|snow|sleet)/.test(icon)) return 'overcast';
+            let cover = num(c.cloud_cover);
+            if (isNaN(cover)) cover = Object.hasOwn(COVER, icon) ? COVER[icon] : NaN;
+            if (isNaN(cover)) return null;
+            if (cover < 25) return 'fair';
+            if (cover < 70) return 'cirrus';
+            const thin = num(c.cloud_cover_high) >= 50 && num(c.cloud_cover_low) < 20 && num(c.cloud_cover_mid) < 20;
+            return thin ? 'cirrus' : 'overcast';
+          };
+
+          const reply = (status, body, cache) => ({
+            statusCode: status,
+            headers: { 'content-type': 'application/json', 'cache-control': cache },
+            body: JSON.stringify(body),
+          });
+          const unavailable = () => reply(503, { error: 'unavailable' }, 'no-store');
+
+          exports.handler = async (event) => {
+            if (event.rawPath !== '/api/sky') return reply(404, { error: 'not-found' }, 'no-store');
+            const { lat, lon, q } = event.queryStringParameters || {};
+            let where;
+            if (q === undefined && LAT.test(lat) && LON.test(lon)) where = `lat=${lat}&lon=${lon}`;
+            else if (lat === undefined && lon === undefined && q && q.length <= 64 && Q.test(q))
+              where = /^\d{5}$/.test(q) ? `zip=${q}` : `location=${encodeURIComponent(q.replace(/-/g, ' '))}`;
+            else return reply(400, { error: 'bad-request' }, 'no-store');
+
+            const key = process.env.SMARTERWEATHER_API_KEY, now = Date.now();
+            if (Math.floor(now / 3600e3) !== hour) { hour = Math.floor(now / 3600e3); calls = 0; }
+            if (!key || now < blockedUntil || calls >= PER_HOUR) return unavailable();
+            calls++;
+
+            let res, body = {};
+            try {
+              res = await fetch(`${API}&${where}`, {
+                headers: { authorization: `Bearer ${key}` },
+                signal: AbortSignal.timeout(4000),
+              });
+              body = (await res.json().catch(() => null)) || {};
+            } catch (err) {
+              console.log('upstream failed', err.name);
+              return unavailable();
+            }
+            const problem = /\/(outside-coverage|not-found)$/.exec(String(body.type || ''));
+            if (res.status === 429) blockedUntil = Date.now() + (Number(res.headers.get('retry-after')) || 60) * 1000;
+            else if (res.status === 404 && problem) return reply(200, { error: problem[1] }, 'public, max-age=3600');
+            else if (res.ok) {
+              const scene = body.current && exports.sceneFor(body.current);
+              if (scene) {
+                const loc = body.location || {}, cache = res.headers.get('cache-control') || '';
+                const age = /max-age=(\d+)/.exec(cache);
+                return reply(200, {
+                  scene,
+                  place: [loc.name || loc.zip, loc.region].filter(Boolean).join(', ') || undefined,
+                  notice: body.attribution && body.attribution.notice,
+                }, age && !/no-store/.test(cache) ? `public, max-age=${age[1]}` : 'no-store');
+              }
+            }
+            console.log('upstream', res.status, body.type || (res.ok ? 'unknown-scene' : ''));
+            return unavailable();
+          };
+
+  SkyApiUrl:
+    Type: AWS::Lambda::Url
+    Properties:
+      TargetFunctionArn: !GetAtt SkyApiFunction.Arn
+      AuthType: AWS_IAM
+
+  SkyApiUrlPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !GetAtt SkyApiFunction.Arn
+      Action: lambda:InvokeFunctionUrl
+      FunctionUrlAuthType: AWS_IAM
+      Principal: cloudfront.amazonaws.com
+      SourceArn: !Sub arn:aws:cloudfront::${AWS::AccountId}:distribution/${CloudFrontDistribution}
+
+  SkyApiInvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !GetAtt SkyApiFunction.Arn
+      Action: lambda:InvokeFunction
+      Principal: cloudfront.amazonaws.com
+      SourceArn: !Sub arn:aws:cloudfront::${AWS::AccountId}:distribution/${CloudFrontDistribution}
+
+  SkyApiOac:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: !Sub '${AWS::StackName}-sky-api'
+        OriginAccessControlOriginType: lambda
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
+  SkyApiCachePolicy:
+    Type: AWS::CloudFront::CachePolicy
+    Properties:
+      CachePolicyConfig:
+        Name: !Sub '${AWS::StackName}-sky-api'
+        MinTTL: 0
+        DefaultTTL: 0
+        MaxTTL: 3600
+        ParametersInCacheKeyAndForwardedToOrigin:
+          EnableAcceptEncodingGzip: true
+          EnableAcceptEncodingBrotli: true
+          HeadersConfig:
+            HeaderBehavior: none
+          CookiesConfig:
+            CookieBehavior: none
+          QueryStringsConfig:
+            QueryStringBehavior: whitelist
+            QueryStrings: [lat, lon, q]
 
 Outputs:
   BucketName:
@@ -85,3 +274,7 @@ Outputs:
     Value: !GetAtt CloudFrontDistribution.DomainName
     Export:
       Name: alexfischman-dev:CloudFrontDomain
+
+  SkyApiFunctionUrl:
+    Description: 'Function URL behind /api/sky (CloudFront only; direct calls are 403)'
+    Value: !GetAtt SkyApiUrl.FunctionUrl
