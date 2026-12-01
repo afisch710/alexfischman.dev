@@ -11,6 +11,7 @@ import PageLayout from '@/components/layout/PageLayout';
 import { Entry, Now, Section, Stream } from '@/components/af/Entry';
 import Feature from '@/components/af/Feature';
 import SkyPicker from '@/components/af/SkyPicker';
+import Spotlight from '@/components/af/Spotlight';
 import GithubCalendar from '@/components/github/GithubCalendar';
 import { site } from '@/lib/site';
 
@@ -23,8 +24,11 @@ interface Role {
     more?: { label: string; href: string };
 }
 
-export default function Home({ posts }: { posts: Post[] }) {
-    // Only a post marked `featured: true` appears on Home (the large slot and the hero pill); every post is under Writing.
+// A featured post is "New" on Home for 30 days from its date, as of the build (the site rebuilds nightly).
+const NEW_DAYS = 30;
+
+export default function Home({ posts, fresh }: { posts: Post[]; fresh: boolean }) {
+    // Only a post marked `featured: true` appears on Home (the large slot and the hero chip); every post is under Writing.
     const featured = posts.find((post) => post.featured);
     const roles: Role[] = aboutData.roles;
 
@@ -70,11 +74,10 @@ export default function Home({ posts }: { posts: Post[] }) {
                 home
                 hero={
                     <>
+                        {featured && <Spotlight post={featured} fresh={fresh} />}
                         <h1 className="af-display">{aboutData.headline}</h1>
                         <div className="af-hero-foot">
-                            {featured
-                                ? <Link className="af-pill" href={`/blog/${featured.slug}/`}>Read the latest post</Link>
-                                : <Link className="af-pill" href="/experience/">See my work</Link>}
+                            <Link className="af-pill" href="/experience/">See my work</Link>
                             <SkyPicker />
                         </div>
                     </>
@@ -122,7 +125,9 @@ export default function Home({ posts }: { posts: Post[] }) {
     );
 }
 
-export const getStaticProps: GetStaticProps<{ posts: Post[] }> = async () => {
-    const posts: Post[] = postsData;
-    return { props: { posts: posts.filter(post => !post.draft).map(post => ({ ...post, body: '' })) } };
+export const getStaticProps: GetStaticProps<{ posts: Post[]; fresh: boolean }> = async () => {
+    const posts: Post[] = postsData.filter(post => !post.draft);
+    const featured = posts.find((post) => post.featured);
+    const fresh = !!featured && Date.now() - Date.parse(featured.date) < NEW_DAYS * 86400000;
+    return { props: { posts: posts.map(post => ({ ...post, body: '' })), fresh } };
 };
