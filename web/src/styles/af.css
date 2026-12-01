@@ -197,13 +197,13 @@
 /* ---- the header title and reading line, on a post or a work entry (Header.tsx). As the hero title fades, a small copy rises
    into the header's middle; the hero is mostly gone by 30% of the sky's collapse and the copy starts at 40%, so the two read
    as one title moving. It shows from 960px, where the space between the name and the nav holds about 420px of title at the
-   narrowest; a longer title ends in an ellipsis. The reading line runs under the band, filling with the article ---- */
+   narrowest; a longer title ends in an ellipsis. Its underline fills with the article ---- */
 .af-hdr-mark { position: absolute; left: 0; top: calc((var(--af-sky-h) - var(--af-band)) * 0.4); width: 1px; height: 1px; pointer-events: none; visibility: hidden; }
 .af-hdr-title { display: none; }
 @media screen and (min-width: 960px) {
   .af-hdr-title {
     display: block; position: absolute; left: 50%; top: 50%; max-width: min(560px, calc(100% - 2 * (var(--af-gutter) + 216px)));
-    margin: 0; padding: 4px 0; border: 0; background: none; color: inherit; cursor: pointer;
+    margin: 0; padding: 4px 0 8px; border: 0; background: none; color: inherit; cursor: pointer;
     font: inherit; font-size: 14px; font-weight: 500; letter-spacing: -0.01em; line-height: 1.3;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     opacity: 0; visibility: hidden; transform: translate(-50%, calc(-50% + 6px));
@@ -224,17 +224,21 @@
     }
   }
 }
-.af-progress {
-  position: absolute; left: 0; right: 0; top: calc(var(--af-band) - 4px); height: 2px; pointer-events: none;
-  background: var(--ink); transform-origin: 0 50%; transform: scaleX(0);
+/* the reading line: an underline the width of the title as drawn (its ellipsis included), a faint track and the read part
+   at full strength, filling from the article's top reaching the band to its foot reaching the screen's. It is part of the
+   title, so it rises and fades with it */
+.af-hdr-title::before, .af-hdr-title::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 2px; height: 1.5px; background: currentColor; pointer-events: none;
 }
-.af-hdr[data-af-progress="script"] .af-progress { transform: scaleX(var(--af-p, 0)); }
-@keyframes af-progress { to { transform: scaleX(1); } }
+.af-hdr-title::before { opacity: 0.18; }
+.af-hdr-title::after { transform-origin: 0 50%; transform: scaleX(0); }
+.af-hdr[data-af-progress="script"] .af-hdr-title::after { transform: scaleX(var(--af-p, 0)); }
+@keyframes af-read { to { transform: scaleX(1); } }
 @supports (animation-timeline: view()) and (timeline-scope: --a) {
   .af-root { timeline-scope: --af-read; }
   .af-article { view-timeline-name: --af-read; view-timeline-inset: var(--af-band) 0px; }
-  .af-progress {
-    animation-name: af-progress; animation-duration: 1ms; animation-fill-mode: both; animation-timing-function: linear;
+  .af-hdr-title::after {
+    animation-name: af-read; animation-duration: 1ms; animation-fill-mode: both; animation-timing-function: linear;
     animation-timeline: --af-read; animation-range: contain 0% contain 100%;
   }
 }
@@ -242,7 +246,7 @@
   .af-hdr-title { transform: translate(-50%, -50%); animation-name: af-hdr-fade, af-hdr-show; }
   .af-hdr[data-af-title="script"] .af-hdr-title, .af-hdr[data-af-title="script"].af-hdr--titled .af-hdr-title { transition: none; }
 }
-@media print { .af-hdr-title, .af-progress { display: none; } }
+@media print { .af-hdr-title { display: none; } }
 @media (max-width: 359px) {
   .af-mark-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }

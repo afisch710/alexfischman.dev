@@ -11,10 +11,10 @@ const links = [
 
 export type Section = (typeof links)[number]["section"];
 
-// On a post or a work entry, the page's title migrates into the header as its hero title scrolls away, and a hairline
-// under the band fills with progress through the article. Both are scroll-driven CSS where the browser has scroll
-// timelines (af.css); here is the fallback for the rest: a class toggled by an observer for the title, and a
-// frame-throttled scroll listener for the line.
+// On a post or a work entry, the page's title migrates into the header as its hero title scrolls away, and an underline
+// under it fills with progress through the article. Both are scroll-driven CSS where the browser has scroll timelines
+// (af.css); here is the fallback for the rest: a class toggled by an observer for the title, and a frame-throttled
+// scroll listener for the underline.
 function useHeaderTitle(on: boolean) {
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -32,19 +32,23 @@ function useHeaderTitle(on: boolean) {
       cleanup.push(() => io.disconnect());
     }
 
-    const line = hdr.querySelector<HTMLElement>(".af-progress");
+    const title = hdr.querySelector<HTMLElement>(".af-hdr-title");
     const article = document.querySelector<HTMLElement>(".af-article");
-    if (!(supports("animation-timeline: view()") && supports("timeline-scope: --a")) && line && article) {
+    if (!(supports("animation-timeline: view()") && supports("timeline-scope: --a")) && title && article) {
       hdr.setAttribute("data-af-progress", "script");
+      // the band's height, measured from the token itself
+      const probe = document.createElement("div");
+      probe.style.cssText = "position:absolute;visibility:hidden;pointer-events:none;width:0;height:var(--af-band)";
+      hdr.appendChild(probe);
       let frame = 0;
       const place = () => {
         frame = 0;
-        const band = line.getBoundingClientRect().top + line.offsetHeight;
+        const band = probe.offsetHeight;
         const r = article.getBoundingClientRect();
         // from the article's top reaching the band to its bottom reaching the screen's foot
         const span = r.height - (window.innerHeight - band);
         const p = span > 0 ? Math.min(1, Math.max(0, (band - r.top) / span)) : 1;
-        line.style.setProperty("--af-p", p.toFixed(4));
+        title.style.setProperty("--af-p", p.toFixed(4));
       };
       const tick = () => { if (!frame) frame = requestAnimationFrame(place); };
       window.addEventListener("scroll", tick, { passive: true });
@@ -54,6 +58,7 @@ function useHeaderTitle(on: boolean) {
         window.removeEventListener("scroll", tick);
         window.removeEventListener("resize", tick);
         cancelAnimationFrame(frame);
+        probe.remove();
       });
     }
     return () => cleanup.forEach((f) => f());
@@ -85,7 +90,6 @@ export default function Header({ current, title }: { current?: Section; title?: 
           {title}
         </button>
       )}
-      {title && <span className="af-progress" aria-hidden="true" />}
     </header>
   );
 }
