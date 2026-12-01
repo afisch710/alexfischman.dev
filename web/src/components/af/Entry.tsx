@@ -31,7 +31,7 @@ export function Now({ children }: { children: string }) {
 // A labelled entry: a word in the rail, the content in the body.
 export function Section({ label, id, children }: { label: string; id?: string; children: React.ReactNode }) {
   return (
-    <Entry lead id={id} when={<span className="af-entry-label">{label}</span>}>
+    <Entry lead id={id} when={<h2 className="af-entry-label">{label}</h2>}>
       <div className="af-entry-body">{children}</div>
     </Entry>
   );
