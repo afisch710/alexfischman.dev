@@ -26,6 +26,8 @@ interface HeadProps {
     canonical?: string;
     keywords?: string;
     author?: string;
+    // Keeps the page out of search indexes (a draft previewed in dev; drafts are never exported).
+    noindex?: boolean;
 }
 
 export default function CustomHead({
@@ -38,6 +40,7 @@ export default function CustomHead({
     canonical,
     keywords = 'Alex Fischman, Smarter Weather, founder, software engineer, Microsoft, Phone Link for iPhone, weather technology',
     author = 'Alex Fischman',
+    noindex = false,
 }: HeadProps) {
     const fullCanonical = canonical ? `${SITE}${canonical}` : ogUrl;
     const shown = card ?? SITE_CARDS.home;
@@ -52,8 +55,8 @@ export default function CustomHead({
             <meta name="description" content={description} />
             <meta name="keywords" content={keywords} />
             <meta name="author" content={author} />
-            <meta name="robots" content="index, follow" />
-            <meta name="googlebot" content="index, follow" />
+            <meta name="robots" content={noindex ? "noindex, nofollow" : "index, follow"} key="robots" />
+            <meta name="googlebot" content={noindex ? "noindex, nofollow" : "index, follow"} />
             
             {/* Canonical URL */}
             <link rel="canonical" href={fullCanonical} />

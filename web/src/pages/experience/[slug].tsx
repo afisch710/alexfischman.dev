@@ -34,7 +34,7 @@ export default function ExperienceSlugPage({ experience, group }: ExperienceSlug
           { name: experience.title, url: `https://www.alexfischman.dev/experience/${experience.slug}` }
         ]}
       />
-      <PageLayout current="work" tall={experience.title.length > 56} hero={<h1 className="af-title">{experience.title}</h1>}>
+      <PageLayout current="work" tall={experience.title.length > 56} headerTitle={experience.title} hero={<h1 className="af-title">{experience.title}</h1>}>
         <ExperiencePage experience={experience} org={group?.org ?? experience.company} group={group && group.title !== group.org ? group.title : undefined} />
         <Stream>
           <Entry when={<span className="af-entry-label">More</span>}>

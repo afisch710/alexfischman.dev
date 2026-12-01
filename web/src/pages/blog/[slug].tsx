@@ -29,6 +29,7 @@ export default function BlogPostPage({ post, isNew, older }: BlogPostPageProps) 
         ogUrl={`https://www.alexfischman.dev/blog/${post.slug}`}
         ogType="article"
         keywords={`Alex Fischman, blog, ${post.tags?.join(', ')}`}
+        noindex={post.draft}
       />
       <BreadcrumbStructuredData
         items={[
@@ -49,7 +50,7 @@ export default function BlogPostPage({ post, isNew, older }: BlogPostPageProps) 
         url={`https://www.alexfischman.dev/blog/${post.slug}`}
         keywords={post.tags || []}
       />
-      <PageLayout current="writing" tall={post.title.length > 56} hero={<h1 className="af-title">{post.title}</h1>}>
+      <PageLayout current="writing" tall={post.title.length > 56} headerTitle={post.title} hero={<h1 className="af-title">{post.title}</h1>}>
         <BlogPost post={post} isNew={isNew} />
         <Stream>
           {older.map((p) => <PostEntry key={p.slug} post={p} />)}
@@ -64,7 +65,9 @@ export default function BlogPostPage({ post, isNew, older }: BlogPostPageProps) 
 
 export const getStaticPaths: GetStaticPaths = async () => {
   const posts: Post[] = postsData;
-  const paths = posts.map((post: Post) => ({
+  // A draft is never exported: a production build leaves it out, so it has no page on the live site. `yarn dev` still
+  // renders it at its URL, for a preview.
+  const paths = posts.filter((post) => process.env.NODE_ENV !== 'production' || !post.draft).map((post: Post) => ({
     params: { slug: post.slug },
   }));
   return {
@@ -77,7 +80,7 @@ export const getStaticProps: GetStaticProps<BlogPostPageProps> = async ({ params
   const { slug } = params as { slug: string };
   const posts: Post[] = postsData;
   const post = posts.find((p: Post) => p.slug === slug);
-  if (!post) {
+  if (!post || (post.draft && process.env.NODE_ENV === 'production')) {
     return { notFound: true };
   }
   const published = posts.filter((p) => !p.draft);
