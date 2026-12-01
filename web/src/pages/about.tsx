@@ -35,7 +35,7 @@ export default function About() {
                 path="/about"
                 keywords="Alex Fischman, about, founder, Smarter Weather, software engineer, Microsoft, Phone Link for iPhone, University of Iowa"
             />
-            <ProfilePageStructuredData url={pageUrl('/about')} person={{ ...ALEX, jobTitle: 'Founder' }} />
+            <ProfilePageStructuredData url={pageUrl('/about')} person={ALEX} />
             <Stream>
                 <Entry lead when={<Image className="af-headshot" src="/headshot-336.webp" alt="Alex Fischman" width={112} height={112} priority />}>
                     <div className="af-entry-body">
