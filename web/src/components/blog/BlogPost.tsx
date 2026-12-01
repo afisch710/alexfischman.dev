@@ -4,6 +4,7 @@ import remarkGfm from "remark-gfm";
 import rehypeRaw from "rehype-raw";
 import { Post } from "../../types/blog";
 import MermaidDiagram from "./MermaidDiagram";
+import PostChart from "./PostChart";
 import ShareButton from "./ShareButton";
 import { Now } from "../af/Entry";
 import Stats from "../af/Stats";
@@ -36,9 +37,12 @@ const components: Components = {
     pre: ({ node, children, ...props }) => {
         const code = node?.children?.[0] as HastNode | undefined;
         const className = code?.properties?.className;
+        const text = () => (code?.children ?? []).map((c) => ("value" in c ? String(c.value) : "")).join("").replace(/\n$/, "");
         if (Array.isArray(className) && className.includes("language-mermaid")) {
-            const text = (code?.children ?? []).map((c) => ("value" in c ? String(c.value) : "")).join("");
-            return <MermaidDiagram chart={text.replace(/\n$/, "")} />;
+            return <MermaidDiagram chart={text()} />;
+        }
+        if (Array.isArray(className) && className.includes("language-chart")) {
+            return <PostChart source={text()} />;
         }
         return <pre className="af-code" {...props}>{children}</pre>;
     },

@@ -338,6 +338,20 @@ a.af-entry-body:hover::after { transform: translateX(3px) rotate(45deg); }
 .af-cols-x { grid-column: 2; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 0 2px; white-space: nowrap; }
 .af-cols-x span:last-child { text-align: right; }
 @media (max-width: 560px) { .af-cols-x .af-cols-opt { display: none; } }
+/* a post's chart (components/blog/PostChart): the plot takes focus for its arrow-key readout */
+.af-plot { position: relative; }
+.af-plot svg { touch-action: pan-y; }
+.af-plot:focus-visible { outline-offset: 6px; }
+.af-c-halo { paint-order: stroke; stroke: var(--page); stroke-width: 4px; stroke-linejoin: round; }
+.af-tip {
+  position: absolute; z-index: 1; display: grid; gap: 2px; min-width: 120px; max-width: 200px; padding: 8px 10px; pointer-events: none;
+  background: var(--page); border: 1px solid var(--hairline); border-radius: 8px; box-shadow: 0 4px 16px rgb(5 8 28 / 0.12);
+  font-size: 13px; line-height: 1.35; color: var(--muted); font-variant-numeric: tabular-nums;
+}
+.af-tip-head { font-weight: 500; color: var(--ink); }
+.af-tip-row { display: flex; align-items: center; gap: 6px; }
+.af-tip-row i { flex: none; width: 10px; height: 2px; border-radius: 1px; }
+.af-tip-row b { font-weight: 500; color: var(--ink); }
 /* the numbers behind a chart */
 .af-data summary { display: inline-flex; align-items: center; min-height: var(--target); font-size: 14px; font-weight: 500; cursor: pointer; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .af-data-scroll { overflow-x: auto; }
