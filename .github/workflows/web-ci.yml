@@ -22,20 +22,6 @@ jobs:
         aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
         aws-region: us-east-1
 
-    - name: Probe Deploy Permissions (temporary)
-      continue-on-error: true
-      run: |
-        # The repo is public: the ARN and account id are masked and never echoed, and errors (which name them) are discarded.
-        arn=$(aws sts get-caller-identity --query Arn --output text 2>/dev/null) || arn=""
-        if [ -n "$arn" ]; then echo "::add-mask::$arn"; echo "::add-mask::$(cut -d: -f5 <<<"$arn")"; fi
-        if denied=$(aws iam simulate-principal-policy --policy-source-arn "$arn" --action-names \
-          lambda:CreateFunction lambda:UpdateFunctionCode lambda:UpdateFunctionConfiguration lambda:CreateFunctionUrlConfig \
-          lambda:AddPermission lambda:PutFunctionConcurrency lambda:TagResource iam:CreateRole iam:AttachRolePolicy iam:PassRole \
-          cloudfront:CreateOriginAccessControl cloudfront:CreateCachePolicy cloudfront:UpdateDistribution logs:CreateLogGroup logs:PutRetentionPolicy \
-          --query 'EvaluationResults[?EvalDecision!=`allowed`].EvalActionName' --output text 2>/dev/null)
-        then echo "probe denied: [$denied]"; else echo "probe: inconclusive"; fi
-        echo "probe unreserved: $(aws lambda get-account-settings --query AccountLimit.UnreservedConcurrentExecutions --output text 2>/dev/null || echo unknown)"
-
     - name: Validate CloudFormation Template
       run: |
         aws cloudformation validate-template \
