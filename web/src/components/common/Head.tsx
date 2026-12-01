@@ -4,8 +4,9 @@ import { SITE_CARDS, shareCardAlt, type ShareCard } from '@/lib/shareCards';
 import { shareCardImage, shareCardVideo } from '@/lib/shareCardUrls';
 
 const SITE = 'https://www.alexfischman.dev';
-// Rollback switch: false drops the five og:video tags and leaves every card's still image.
-const SHARE_CARD_VIDEO = true;
+// Off: in Messages a tap on a video preview opens the video player instead of the link (#889). The MP4s are still
+// built and uploaded, so true brings the five og:video tags back.
+const SHARE_CARD_VIDEO = false;
 
 // A site path ("/x.png") on the site's origin; an absolute URL as is.
 export function absoluteUrl(url: string): string {
