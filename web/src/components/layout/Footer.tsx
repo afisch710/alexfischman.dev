@@ -8,6 +8,7 @@ export default function Footer() {
       <nav aria-label="Elsewhere">
         <a href={site.github} rel="noopener noreferrer">GitHub</a>
         <a href={site.linkedin} rel="noopener noreferrer">LinkedIn</a>
+        <a href={site.x} rel="noopener noreferrer">X</a>
         <a href={`mailto:${site.email}`}>Email</a>
         <a href={site.smarterWeather} rel="noopener noreferrer">Smarter Weather</a>
         <button type="button" className="af-foot-link" onClick={() => window.dispatchEvent(new CustomEvent("openPrivacyModal"))}>

@@ -2,15 +2,15 @@ import Head from 'next/head';
 import React from 'react';
 import { SITE_CARDS, shareCardAlt, type ShareCard } from '@/lib/shareCards';
 import { shareCardImage, shareCardVideo } from '@/lib/shareCardUrls';
+import { pageUrl, site } from '@/lib/site';
 
-const SITE = 'https://www.alexfischman.dev';
 // Off: in Messages a tap on a video preview opens the video player instead of the link (#889). The MP4s are still
 // built and uploaded, so true brings the five og:video tags back.
 const SHARE_CARD_VIDEO = false;
 
 // A site path ("/x.png") on the site's origin; an absolute URL as is.
 export function absoluteUrl(url: string): string {
-    return /^https?:\/\//.test(url) ? url : `${SITE}${url}`;
+    return /^https?:\/\//.test(url) ? url : `${site.url}${url}`;
 }
 
 interface HeadProps {
@@ -21,9 +21,9 @@ interface HeadProps {
     card?: ShareCard;
     // The page's own image, which wins over its card and has no video.
     ogImage?: string | null;
-    ogUrl?: string;
+    // The page's path ("/blog/x"); its canonical and og:url are its final URL (pageUrl). The 404 page names the root.
+    path?: string;
     ogType?: string;
-    canonical?: string;
     keywords?: string;
     author?: string;
     // Keeps the page out of search indexes (a draft previewed in dev; drafts are never exported).
@@ -35,14 +35,13 @@ export default function CustomHead({
     description,
     card,
     ogImage,
-    ogUrl = 'https://www.alexfischman.dev', // Default URL
+    path = '/',
     ogType = 'website', // Default OG type
-    canonical,
     keywords = 'Alex Fischman, Smarter Weather, founder, software engineer, Microsoft, Phone Link for iPhone, weather technology',
     author = 'Alex Fischman',
     noindex = false,
 }: HeadProps) {
-    const fullCanonical = canonical ? `${SITE}${canonical}` : ogUrl;
+    const url = pageUrl(path);
     const shown = card ?? SITE_CARDS.home;
     const image = absoluteUrl(ogImage || shareCardImage(shown.key));
     const imageAlt = shareCardAlt(shown);
@@ -59,13 +58,13 @@ export default function CustomHead({
             <meta name="googlebot" content={noindex ? "noindex, nofollow" : "index, follow"} />
             
             {/* Canonical URL */}
-            <link rel="canonical" href={fullCanonical} />
+            <link rel="canonical" href={url} />
 
             {/* Open Graph */}
             <meta property="og:type" content={ogType} />
             <meta property="og:title" content={title} />
             <meta property="og:description" content={description} />
-            <meta property="og:url" content={ogUrl} />
+            <meta property="og:url" content={url} />
             <meta property="og:image" content={image} />
             {!ogImage && (
                 <>
@@ -109,7 +108,7 @@ export default function CustomHead({
             <link rel="manifest" href="/manifest.json" />
             
             {/* RSS Feed */}
-            <link rel="alternate" type="application/rss+xml" title="Alex Fischman Blog" href="/rss.xml" />
+            <link rel="alternate" type="application/rss+xml" title="Alex Fischman" href="/rss.xml" />
         </Head>
     );
 } 

@@ -7,6 +7,7 @@ This directory contains scripts used to generate data for the website.
 - `generate-posts.ts`: Generates post data from markdown files
 - `generate-experience.ts`: Generates experience data from JSON files
 - `generate-github-profile.ts`: Generates GitHub profile data including contributions and workflow statistics
+- `generate-sitemap.ts` and `generate-rss.ts` (`yarn feeds`, in prebuild): write `public/sitemap.xml` and the RSS 2.0 feed of published posts, `public/rss.xml` (both gitignored). Every URL in them is a page's final URL with its trailing slash, from `pageUrl` in `src/lib/site.ts`, which the pages' canonical, `og:url` and structured data use too
 - `generate-share-cards.ts`: Generates every page's share card (see [Share cards](#share-cards))
 - `render-share-sky.mjs`: Renders the sky loop behind the share cards (local only)
 

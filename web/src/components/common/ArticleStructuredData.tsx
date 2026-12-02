@@ -1,6 +1,7 @@
 import Head from 'next/head';
 import React from 'react';
 import { absoluteUrl } from './Head';
+import { pageUrl, site } from '@/lib/site';
 
 interface ArticleStructuredDataProps {
   headline: string;
@@ -38,15 +39,12 @@ export default function ArticleStructuredData({
       "@type": "Person",
       "name": author.name,
       "url": author.url,
-      "sameAs": [
-        "https://github.com/afisch710",
-        "https://linkedin.com/in/afischman710"
-      ]
+      "sameAs": [site.github, site.linkedin, site.x]
     },
     "publisher": {
       "@type": "Person",
       "name": "Alex Fischman",
-      "url": "https://www.alexfischman.dev",
+      "url": pageUrl('/'),
       "logo": {
         "@type": "ImageObject",
         "url": "https://www.alexfischman.dev/af_dark.png"

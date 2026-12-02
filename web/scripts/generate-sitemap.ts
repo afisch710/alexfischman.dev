@@ -1,6 +1,8 @@
-// @ts-nocheck
-const fs = require('fs');
-const path = require('path');
+import fs from 'fs';
+import path from 'path';
+import { pageUrl } from '../src/lib/site';
+import type { Post } from '../src/types/blog';
+import type { Experience } from '../src/types/experience';
 
 interface SitemapUrl {
   loc: string;
@@ -10,31 +12,30 @@ interface SitemapUrl {
 }
 
 function generateSitemap() {
-  const baseUrl = 'https://www.alexfischman.dev';
   const today = new Date().toISOString().split('T')[0];
-  
+
   // Static pages
   const staticPages: SitemapUrl[] = [
     {
-      loc: `${baseUrl}/`,
+      loc: pageUrl('/'),
       lastmod: today,
       changefreq: 'weekly',
       priority: 1.0
     },
     {
-      loc: `${baseUrl}/about`,
+      loc: pageUrl('/about'),
       lastmod: today,
       changefreq: 'monthly',
       priority: 0.8
     },
     {
-      loc: `${baseUrl}/blog`,
+      loc: pageUrl('/blog'),
       lastmod: today,
       changefreq: 'weekly',
       priority: 0.9
     },
     {
-      loc: `${baseUrl}/experience`,
+      loc: pageUrl('/experience'),
       lastmod: today,
       changefreq: 'monthly',
       priority: 0.8
@@ -44,14 +45,14 @@ function generateSitemap() {
   // Read blog posts from generated JSON data
   const postsDataPath = path.join(process.cwd(), 'src', 'data', 'posts.json');
   if (fs.existsSync(postsDataPath)) {
-    const postsData = JSON.parse(fs.readFileSync(postsDataPath, 'utf-8'));
-    
-    postsData.forEach((post: any) => {
+    const postsData: Post[] = JSON.parse(fs.readFileSync(postsDataPath, 'utf-8'));
+
+    postsData.forEach((post) => {
       if (!post.draft) {
         const date = new Date(post.date).toISOString().split('T')[0];
-        
+
         staticPages.push({
-          loc: `${baseUrl}/blog/${post.slug}/`,
+          loc: pageUrl(`/blog/${post.slug}`),
           lastmod: date,
           changefreq: 'yearly',
           priority: 0.7
@@ -63,11 +64,11 @@ function generateSitemap() {
   // Read experience pages from generated JSON data
   const experienceDataPath = path.join(process.cwd(), 'src', 'data', 'experience.json');
   if (fs.existsSync(experienceDataPath)) {
-    const experienceData = JSON.parse(fs.readFileSync(experienceDataPath, 'utf-8'));
-    
-    experienceData.forEach((exp: any) => {
+    const experienceData: Experience[] = JSON.parse(fs.readFileSync(experienceDataPath, 'utf-8'));
+
+    experienceData.forEach((exp) => {
       staticPages.push({
-        loc: `${baseUrl}/experience/${exp.slug}/`,
+        loc: pageUrl(`/experience/${exp.slug}`),
         lastmod: today,
         changefreq: 'monthly',
         priority: 0.6
@@ -89,8 +90,8 @@ ${staticPages.map(page => `  <url>
   // Write to public directory
   const outputPath = path.join(process.cwd(), 'public', 'sitemap.xml');
   fs.writeFileSync(outputPath, xml);
-  
+
   console.log(`✅ Sitemap generated with ${staticPages.length} URLs`);
 }
 
-generateSitemap(); 
+generateSitemap();

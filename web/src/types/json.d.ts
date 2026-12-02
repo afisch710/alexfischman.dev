@@ -26,6 +26,7 @@ interface AboutData {
     email: string;
     linkedin: string;
     github: string;
+    x: string;
   };
 }
 
