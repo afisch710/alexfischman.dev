@@ -1,5 +1,5 @@
 {
-  "totalContributions": 42461,
+  "totalContributions": 42643,
   "monthlyContributions": {
     "2025-11": 2,
     "2025-12": 757,
@@ -14,7 +14,7 @@
     "2026-09": 4411,
     "2026-10": 8372,
     "2026-11": 9005,
-    "2026-12": 55
+    "2026-12": 237
   },
   "contributionCalendar": {
     "start": "2025-11-30",
@@ -385,28 +385,29 @@
       2,
       106,
       354,
-      55
+      206,
+      31
     ]
   },
-  "commitContributions": 28393,
-  "issueContributions": 7020,
-  "prContributions": 6060,
-  "prReviewContributions": 942,
+  "commitContributions": 28501,
+  "issueContributions": 7086,
+  "prContributions": 6103,
+  "prReviewContributions": 948,
   "followersCount": 4,
   "followingCount": 0,
   "starredCount": 18,
   "reposContributedToCount": 7,
   "languageCount": {
-    "JavaScript": 12367764,
-    "CSS": 621004,
-    "HTML": 786162,
-    "TypeScript": 63007196,
-    "Shell": 1360291,
+    "JavaScript": 12657465,
+    "CSS": 682803,
+    "HTML": 784462,
+    "TypeScript": 64567717,
+    "Shell": 1365575,
     "Swift": 8342197,
     "Java": 2231009,
     "PowerShell": 357,
-    "Ruby": 10602563,
-    "Python": 20507806,
+    "Ruby": 10796147,
+    "Python": 21079832,
     "Makefile": 39207,
     "Objective-C": 3410675,
     "C++": 134469,
@@ -416,8 +417,8 @@
     "Dockerfile": 65880,
     "CoffeeScript": 1109,
     "C": 1551412,
-    "Go": 14270889,
-    "PLpgSQL": 1704508,
+    "Go": 14320127,
+    "PLpgSQL": 1719975,
     "Rust": 366118,
     "Metal": 153298,
     "GLSL": 83475,
@@ -428,8 +429,8 @@
     "SCSS": 742
   },
   "workflows": {
-    "total": 40859,
-    "success": 3317,
+    "total": 40874,
+    "success": 3331,
     "failure": 2542
   }
 }
