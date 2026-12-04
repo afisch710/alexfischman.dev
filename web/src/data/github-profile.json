@@ -1,5 +1,5 @@
 {
-  "totalContributions": 42908,
+  "totalContributions": 42958,
   "monthlyContributions": {
     "2025-11": 2,
     "2025-12": 757,
@@ -14,7 +14,7 @@
     "2026-09": 4411,
     "2026-10": 8372,
     "2026-11": 9005,
-    "2026-12": 502
+    "2026-12": 552
   },
   "contributionCalendar": {
     "start": "2025-11-30",
@@ -387,28 +387,29 @@
       354,
       212,
       265,
-      25
+      75,
+      0
     ]
   },
-  "commitContributions": 28633,
-  "issueContributions": 7163,
-  "prContributions": 6153,
-  "prReviewContributions": 954,
+  "commitContributions": 28665,
+  "issueContributions": 7173,
+  "prContributions": 6160,
+  "prReviewContributions": 955,
   "followersCount": 4,
   "followingCount": 0,
   "starredCount": 18,
   "reposContributedToCount": 7,
   "languageCount": {
-    "JavaScript": 13018786,
-    "CSS": 744897,
+    "JavaScript": 13002045,
+    "CSS": 783584,
     "HTML": 788355,
-    "TypeScript": 66797629,
-    "Shell": 1365575,
+    "TypeScript": 67364559,
+    "Shell": 1354537,
     "Swift": 8342197,
     "Java": 2231009,
     "PowerShell": 357,
-    "Ruby": 10960310,
-    "Python": 21281649,
+    "Ruby": 10960893,
+    "Python": 21287069,
     "Makefile": 39207,
     "Objective-C": 3410675,
     "C++": 134469,
