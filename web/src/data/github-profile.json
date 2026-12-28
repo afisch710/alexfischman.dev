@@ -1,5 +1,5 @@
 {
-  "totalContributions": 51921,
+  "totalContributions": 52242,
   "monthlyContributions": {
     "2025-12": 73,
     "2026-01": 1429,
@@ -13,7 +13,7 @@
     "2026-09": 4411,
     "2026-10": 8372,
     "2026-11": 9005,
-    "2026-12": 10047
+    "2026-12": 10522
   },
   "contributionCalendar": {
     "start": "2025-12-28",
@@ -372,38 +372,39 @@
       379,
       434,
       491,
-      802,
+      807,
       254,
       2,
       166,
       569,
       691,
-      1099,
-      923,
-      941,
-      143,
-      0
+      1104,
+      959,
+      1018,
+      183,
+      235,
+      77
     ]
   },
-  "commitContributions": 35449,
-  "issueContributions": 8401,
-  "prContributions": 7025,
-  "prReviewContributions": 1041,
+  "commitContributions": 35734,
+  "issueContributions": 8424,
+  "prContributions": 7033,
+  "prReviewContributions": 1045,
   "followersCount": 5,
   "followingCount": 0,
   "starredCount": 18,
-  "reposContributedToCount": 6,
+  "reposContributedToCount": 7,
   "languageCount": {
-    "JavaScript": 18006822,
-    "CSS": 1055396,
-    "HTML": 1125795,
-    "TypeScript": 92116609,
-    "Shell": 1673572,
+    "JavaScript": 18197847,
+    "CSS": 1020125,
+    "HTML": 1125666,
+    "TypeScript": 93119262,
+    "Shell": 1673494,
     "Swift": 8499416,
-    "Java": 2323119,
+    "Java": 2270748,
     "PowerShell": 357,
-    "Ruby": 12826513,
-    "Python": 24958754,
+    "Ruby": 12819349,
+    "Python": 25082326,
     "Makefile": 39207,
     "Objective-C": 3410675,
     "C++": 799253,
@@ -411,9 +412,8 @@
     "Groff": 1,
     "Kotlin": 3802870,
     "Dockerfile": 66025,
-    "CoffeeScript": 1109,
     "C": 1557411,
-    "Go": 17166122,
+    "Go": 17287667,
     "PLpgSQL": 1880153,
     "Rust": 366118,
     "Metal": 154132,
@@ -425,8 +425,8 @@
     "SCSS": 742
   },
   "workflows": {
-    "total": 40703,
-    "success": 3159,
+    "total": 40691,
+    "success": 3147,
     "failure": 2542
   }
 }
